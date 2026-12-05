@@ -1,66 +1,33 @@
-## Foundry
+# Elder Wand contracts
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+Solidity for Elder Wand, built with [Foundry](https://book.getfoundry.sh/).
 
-Foundry consists of:
+## What lives here
 
-- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
-- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
-- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
-- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
+| Path | Purpose |
+| --- | --- |
+| `src/rlp/` | Strict RLP decoding for block headers and trie nodes |
+| `src/trie/` | Merkle-Patricia proof verification |
+| `src/oracle/` | Records Ethereum's state root on an L2 |
+| `src/ens/` | Reads ENSv2 roles and expiry from a storage proof |
+| `src/account/` | The wallet that obeys an ENSv2 name |
+| `script/` | Deployment |
+| `test/` | Unit tests, with recorded Sepolia proofs in `test/fixtures/` |
 
-## Documentation
-
-https://book.getfoundry.sh/
+Folders appear as the work lands.
 
 ## Usage
 
-### Build
-
-```shell
-$ forge build
+```sh
+cp .env.example .env
+make build
+make test
+make fmt
 ```
 
-### Test
+CI runs the same formatting, build and test steps from the repository root.
 
-```shell
-$ forge test
-```
+## Compiler
 
-### Format
-
-```shell
-$ forge fmt
-```
-
-### Gas Snapshots
-
-```shell
-$ forge snapshot
-```
-
-### Anvil
-
-```shell
-$ anvil
-```
-
-### Deploy
-
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
-```
-
-### Cast
-
-```shell
-$ cast <subcommand>
-```
-
-### Help
-
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
-```
+Solidity 0.8.30 targeting Cancun, with the optimizer on. Cancun is needed for `mcopy`, which every
+supported L2 provides.
