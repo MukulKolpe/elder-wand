@@ -30,7 +30,7 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/):
 type(scope): short summary in the imperative
 ```
 
-The scope is the folder the change lives in: `contracts`, `prover`, `examples`, `frontend`, `docs`
+The scope is the folder the change lives in: `contracts`, `prover`, `showcase`, `frontend`, `docs`
 or `github`. Leave it out for changes that span the repository.
 
 ## Before opening a pull request

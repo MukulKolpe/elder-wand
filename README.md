@@ -20,7 +20,7 @@ There is no bridge and no oracle. The L2 reads what ENS says from Ethereum's own
 | --- | --- |
 | `contracts/` | Solidity: proof verification, the L1 state oracle, the ENS role prover, the wallet |
 | `prover/` | TypeScript that builds proofs and keeps the oracle up to date |
-| `examples/` | An x402 seller and a buyer agent that pays from a wallet |
+| `showcase/` | An x402 seller and a buyer agent that pays from a wallet |
 | `frontend/` | The web app |
 | `docs/` | Architecture, storage notes, threat model |
 

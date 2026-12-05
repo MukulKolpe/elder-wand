@@ -19,7 +19,7 @@ labels: bug
 
 ## Environment
 
-- Folder: <!-- contracts, prover, examples or frontend -->
+- Folder: <!-- contracts, prover, showcase or frontend -->
 - Chain: <!-- for example Base Sepolia -->
 - Commit:
 - Tool versions: <!-- forge --version, node --version -->
