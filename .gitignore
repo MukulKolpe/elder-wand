@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+.next/
+*.log
+
+# Editors
+.vscode/
+.idea/
