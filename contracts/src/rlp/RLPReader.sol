@@ -46,20 +46,23 @@ library RLPReader {
     function readList(Item memory item) internal pure returns (Item[] memory items) {
         if (!isList(item)) revert ExpectedList();
         (uint256 offset, uint256 length) = _decodePrefix(item.ptr, item.len);
-        uint256 start = item.ptr + offset;
-        uint256 end = start + length;
+        // No overflow: every child is checked to end within the list, and the list is in memory.
+        unchecked {
+            uint256 start = item.ptr + offset;
+            uint256 end = start + length;
 
-        uint256 count;
-        for (uint256 cursor = start; cursor < end; count++) {
-            cursor += _itemLength(cursor, end - cursor);
-        }
+            uint256 count;
+            for (uint256 cursor = start; cursor < end; ++count) {
+                cursor += _itemLength(cursor, end - cursor);
+            }
 
-        items = new Item[](count);
-        uint256 next = start;
-        for (uint256 i; i < count; i++) {
-            uint256 len = _itemLength(next, end - next);
-            items[i] = Item({ len: len, ptr: next });
-            next += len;
+            items = new Item[](count);
+            uint256 next = start;
+            for (uint256 i; i < count; ++i) {
+                uint256 len = _itemLength(next, end - next);
+                items[i] = Item({ len: len, ptr: next });
+                next += len;
+            }
         }
     }
 
@@ -157,19 +160,23 @@ library RLPReader {
 
         if (prefix < STRING_SHORT) return (0, 1);
 
-        if (prefix < STRING_LONG) {
-            offset = 1;
-            length = prefix - STRING_SHORT;
-        } else if (prefix < LIST_SHORT) {
-            (offset, length) = _longLength(word, prefix - (STRING_LONG - 1), available);
-        } else if (prefix < LIST_LONG) {
-            offset = 1;
-            length = prefix - LIST_SHORT;
-        } else {
-            (offset, length) = _longLength(word, prefix - (LIST_LONG - 1), available);
-        }
+        // No overflow: each subtraction follows a comparison that bounds it, and a long-form
+        // length has at most 8 bytes, so offset + length stays far below 2**256.
+        unchecked {
+            if (prefix < STRING_LONG) {
+                offset = 1;
+                length = prefix - STRING_SHORT;
+            } else if (prefix < LIST_SHORT) {
+                (offset, length) = _longLength(word, prefix - (STRING_LONG - 1), available);
+            } else if (prefix < LIST_LONG) {
+                offset = 1;
+                length = prefix - LIST_SHORT;
+            } else {
+                (offset, length) = _longLength(word, prefix - (LIST_LONG - 1), available);
+            }
 
-        if (offset + length > available) revert LengthOutOfBounds();
+            if (offset + length > available) revert LengthOutOfBounds();
+        }
 
         // A lone byte below 0x80 is its own encoding and must not be wrapped as a string.
         if (prefix == STRING_SHORT + 1 && ((word >> 240) & 0xff) < STRING_SHORT) {
@@ -183,12 +190,15 @@ library RLPReader {
         pure
         returns (uint256 offset, uint256 length)
     {
-        offset = 1 + lengthBytes;
-        if (offset > available) revert LengthOutOfBounds();
-        // Drop the prefix byte, then keep the top `lengthBytes` bytes.
-        length = (word << 8) >> (8 * (32 - lengthBytes));
-        // The long form is only for payloads over 55 bytes, written without leading zeros.
-        if (length < 56) revert NonCanonical();
-        if (lengthBytes > 1 && length >> (8 * (lengthBytes - 1)) == 0) revert NonCanonical();
+        // No overflow: `lengthBytes` is between 1 and 8.
+        unchecked {
+            offset = 1 + lengthBytes;
+            if (offset > available) revert LengthOutOfBounds();
+            // Drop the prefix byte, then keep the top `lengthBytes` bytes.
+            length = (word << 8) >> (8 * (32 - lengthBytes));
+            // The long form is only for payloads over 55 bytes, written without leading zeros.
+            if (length < 56) revert NonCanonical();
+            if (lengthBytes > 1 && length >> (8 * (lengthBytes - 1)) == 0) revert NonCanonical();
+        }
     }
 }
