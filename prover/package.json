@@ -9,6 +9,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "wand": "bun src/cli.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit",
     "check": "biome check .",
