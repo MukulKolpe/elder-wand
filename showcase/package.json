@@ -8,6 +8,8 @@
   "scripts": {
     "serve": "bun src/server.ts",
     "pay": "bun src/agent.ts",
+    "apprentice": "bun src/apprentice.ts",
+    "revoke": "bun src/revoke.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit",
     "check": "biome check .",

@@ -78,6 +78,55 @@ export async function signForWallet(options: WandSignerOptions, hash: Hex): Prom
   return encodeWandSignature({ master: master.address, ecdsa, evidence: proof });
 }
 
+/** One call a wallet makes. */
+export type Call = { target: Address; value: bigint; data: Hex };
+
+const executeTypes = {
+  Execute: [
+    { name: "calls", type: "Call[]" },
+    { name: "nonce", type: "uint256" },
+    { name: "deadline", type: "uint256" },
+  ],
+  Call: [
+    { name: "target", type: "address" },
+    { name: "value", type: "uint256" },
+    { name: "data", type: "bytes" },
+  ],
+} as const;
+
+/**
+ * What the master signs so the wallet runs `calls` in `executeWithSignature`. Matches
+ * `WandAccount.executionDigest`.
+ */
+export function wandExecutionDigest(
+  chainId: number,
+  wallet: Address,
+  execution: { calls: readonly Call[]; nonce: bigint; deadline: bigint },
+): Hex {
+  return hashTypedData({
+    domain: wandDomain(chainId, wallet),
+    types: executeTypes,
+    primaryType: "Execute",
+    message: { ...execution, calls: [...execution.calls] },
+  });
+}
+
+/**
+ * Signs `calls` for `executeWithSignature` at the wallet's current `nonce`. The master needs no
+ * gas: anyone may send the signature, and may refresh the evidence in it before they do.
+ */
+export async function signExecution(
+  options: WandSignerOptions,
+  execution: { calls: readonly Call[]; nonce: bigint; deadline: bigint },
+): Promise<Hex> {
+  const { wallet, chainId, master, evidence } = options;
+  const [ecdsa, proof] = await Promise.all([
+    master.sign({ hash: wandExecutionDigest(chainId, wallet, execution) }),
+    evidence(),
+  ]);
+  return encodeWandSignature({ master: master.address, ecdsa, evidence: proof });
+}
+
 /** EIP-712 data in the loose shape signing libraries pass around. */
 type LooseTypedData = {
   domain?: Record<string, unknown>;
