@@ -29,7 +29,7 @@ against `L1Block` without recording it.
 
 `L1Block` trails Ethereum's head. On 2026-12-06, Base Sepolia was about 25 blocks (5 minutes)
 behind Sepolia and OP Sepolia about 5. A role revoked on Ethereum takes effect on the L2 after that
-delay plus the next checkpoint.
+delay, the next checkpoint and the wallet's `maxLag` (see [Revocation](#revocation)).
 
 ## The wallet
 
@@ -59,14 +59,44 @@ each L2, a name's wallet has the same address on all of them.
 Roles are granted to addresses on Ethereum and checked against the same address on the L2. Grant
 them to keys, or to contracts deployed at the same address with the same code on the L2.
 
+## Revocation
+
+Every check carries two limits from the wallet's binding:
+
+| Limit | Bounds | Refusal |
+| --- | --- | --- |
+| `maxAge` | How old the Ethereum state behind the evidence may be | `StaleState` |
+| `maxLag` | How far checkpoint evidence may trail the oracle's newest checkpoint | `SupersededState` |
+
+Checkpoint evidence may point at any block the oracle has recorded. With `maxAge` alone, a revoked
+key could keep offering a checkpoint from before the revocation until it aged out. `maxLag` stops
+that: once a block from after the revocation is checkpointed, older evidence works for at most
+`maxLag` more seconds of Ethereum time. Header evidence is the block the L2 holds now, so no
+checkpoint is newer and the rule skips it.
+
+The agent's wallet uses one hour and two minutes. With a keeper checkpointing every 30 seconds, a
+revocation takes effect after the L2's lag, the next checkpoint and `maxLag`: about 8 minutes on
+Base Sepolia and 4 on OP Sepolia. The rule needs someone to checkpoint after the revocation. Anyone
+may, so whoever revokes can do it themselves.
+
+Checked live on Base Sepolia on 2026-12-06, with the agent's evidence from Ethereum block
+12281505:
+
+| Newest checkpoint | Newer by | `verify` | Wallet's `isValidSignature` |
+| --- | --- | --- | --- |
+| 12281513 | 96 s | passes | `0x1626ba7e` |
+| 12281518 ([`0x19ce2a45…bc81`](https://base-sepolia.blockscout.com/tx/0x19ce2a45c6b9c30b75fe31479acad81f5a1a33f224098c8d0c5693f913f6bc81)) | 156 s | `SupersededState(1796549832, 1796549988, 120)` | `0xffffffff` |
+
+Evidence from block 12281518 itself passed.
+
 ## Gas
 
 | Step | Gas |
 | --- | --- |
 | Checkpoint a Sepolia header (23 fields) | about 116k |
 | Account proof and one storage proof (8 and 5 nodes) | about 350k |
-| ENSv2 role check with all four proofs | about 645k |
-| ENSv2 role check with a cached storage root | about 406k |
+| ENSv2 role check with all four proofs | about 648k |
+| ENSv2 role check with a cached storage root | about 408k |
 | A wallet payment, checked against the current header | about 730k |
 
 Measured by `test_GasOfACheckpoint`, `test_GasOfAFullRoleProof`, `test_GasSavedByTheCache` and
@@ -107,12 +137,15 @@ address on every chain:
 | Contract | Address |
 | --- | --- |
 | `L1StateOracle` | `0xD176Db95C8572CCB72719f81B24916E74Dfc59C1` |
-| `EnsRoleVerifier` | `0x84066725442256706E544A02555974540CC151B2` |
-| `WandFactory` | `0x67a7e3024F47B2a98c6A3B0762622E21a1523e2d` |
+| `EnsRoleVerifier` | `0xAe8b35bB517A63e4DE31D137f003ac2Dd663933E` |
+| `WandFactory` | `0x0e4e763d7CE861A0063aED82488E838f438Ea8bd` |
 
 They are live on Base Sepolia (84532) and OP Sepolia (11155420). `deployments/<chainId>.json`
 records them, and `broadcast/` holds the transactions. `test_MatchesTheRecordedDeployments` fails
 if a contract's code changes without a new deployment.
+
+The first verifier (`0x8406…51B2`), factory (`0x67a7…3e2d`) and agent wallet (`0x4AD2…D021`) had
+no `maxLag`. They stay on chain, but nothing here uses them.
 
 To deploy, fill in `DEPLOYER_PRIVATE_KEY` and the RPC URLs in `.env`, then:
 
@@ -143,10 +176,11 @@ proofs read, cannot change.
 | --- | --- |
 | Subname registry for `elderwand.eth` | `0xe57152dd39038d55f045edf6769FE1ab75244764` |
 | Agent key, holds `SET_RESOLVER` on `agent` | `0xCf337613F7029ea7146888E85fCA98295DA9CA8e` |
-| Agent wallet on Base Sepolia and OP Sepolia | `0x4AD296D0fF8F9Bb7bADb7Bd84147Fe665e62D021` |
+| Agent wallet on Base Sepolia and OP Sepolia | `0x326AA7cbE29c05F2F748d61C0C06969151e68B1f` |
 
 `script/CreateWallet.s.sol` creates the wallet bound to (subname registry, `agent`,
-`SET_RESOLVER`, one hour). The factory and salt are the same on every chain, so is the wallet.
+`SET_RESOLVER`, `maxAge` one hour, `maxLag` two minutes). The factory and salt are the same on
+every chain, so is the wallet.
 `deployments/agent.json` records the name and `deployments/agent-wallet.json` the wallet;
 `test/script/CreateWallet.t.sol` fails if either stops matching the code.
 
