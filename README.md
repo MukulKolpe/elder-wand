@@ -1,4 +1,4 @@
-# Elder Wand
+# Elder Wand 🪄
 
 The wand knows its master. So does the wallet.
 
