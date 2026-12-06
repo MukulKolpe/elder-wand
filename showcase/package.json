@@ -1,0 +1,30 @@
+{
+  "name": "@elder-wand/showcase",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A paid API behind x402, and an agent that pays it from its Elder Wand wallet",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "serve": "bun src/server.ts",
+    "pay": "bun src/agent.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "check": "biome check .",
+    "format": "biome check --write ."
+  },
+  "dependencies": {
+    "@elder-wand/prover": "workspace:*",
+    "@x402/core": "2.32.0",
+    "@x402/evm": "2.32.0",
+    "@x402/fetch": "2.32.0",
+    "@x402/hono": "2.32.0",
+    "hono": "4.13.22",
+    "viem": "2.58.8"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@types/bun": "1.4.5",
+    "typescript": "7.0.2"
+  }
+}
