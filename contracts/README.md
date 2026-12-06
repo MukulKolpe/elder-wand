@@ -9,8 +9,8 @@ Solidity for Elder Wand, built with [Foundry](https://book.getfoundry.sh/).
 | `src/rlp/` | Strict RLP decoding for block headers and trie nodes | Done |
 | `src/trie/` | Merkle-Patricia proofs of accounts and storage slots | Done |
 | `src/oracle/` | Records Ethereum's state root on an L2 | Done |
-| `src/ens/` | Reads ENSv2 roles and expiry from a storage proof | Next |
-| `src/account/` | The wallet that obeys an ENSv2 name | Planned |
+| `src/ens/` | Reads ENSv2 roles and expiry from a storage proof | Done |
+| `src/account/` | The wallet that obeys an ENSv2 name | Next |
 | `script/` | Deployment | Planned |
 | `test/` | Unit tests, with recorded Sepolia data in `test/fixtures/` | |
 
@@ -36,19 +36,25 @@ delay plus the next checkpoint.
 | --- | --- |
 | Checkpoint a Sepolia header (23 fields) | about 116k |
 | Account proof and one storage proof (8 and 5 nodes) | about 350k |
+| ENSv2 role check with all four proofs | about 645k |
+| ENSv2 role check with a cached storage root | about 406k |
 
-Measured by `test_GasOfACheckpoint` and `test_GasOfAFullRoleProof`. Both tests fail if the cost
-grows past a set limit.
+Measured by `test_GasOfACheckpoint`, `test_GasOfAFullRoleProof` and `test_GasSavedByTheCache`. Each
+test fails if the cost grows past a set limit. The ENSv2 slots are described in
+[docs/ens-storage.md](../docs/ens-storage.md).
 
 ## Fixtures
 
-Both files in `test/fixtures/` come from Sepolia block 12278857:
+Every file in `test/fixtures/` is real Sepolia data:
 
-- `sepolia-role-proof.json` is the `eth_getProof` response for the ENSv2 ETHRegistry. It covers a
-  role slot, a slot that was never written, and an address with no account.
-- `sepolia-header.json` is that block's header. Foundry 1.5.0's `cast block --raw` leaves out the
-  two newest header fields (`blockAccessListHash` and `slotNumber`), so the header was rebuilt from
-  `cast block --json` and checked against the block hash.
+- `sepolia-role-proof.json` is the `eth_getProof` response for the ENSv2 ETHRegistry at block
+  12278857. It covers a role slot, a slot that was never written, and an address with no account.
+- `sepolia-header.json` is the header of block 12278857. Foundry 1.5.0's `cast block --raw` leaves
+  out the two newest header fields (`blockAccessListHash` and `slotNumber`), so the header was
+  rebuilt from `cast block --json` and checked against the block hash.
+- `sepolia-ens-name.json`, from block 12279140, holds a header and the proofs of one .eth name:
+  its entry, its expiry, its owner's roles, and the empty role slot of an account with none.
+  Tenderly's public Sepolia gateway served these proofs; publicnode only serves the head block.
 
 ## Usage
 
