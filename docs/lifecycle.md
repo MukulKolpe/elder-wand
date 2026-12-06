@@ -2,7 +2,7 @@
 
 Every change to who holds the wand is one transaction on Ethereum, or none at all. Nothing is sent
 to any L2. This page explains what each L2 has to see before it follows, and what was measured on
-Sepolia, Base Sepolia and OP Sepolia on 2026-12-06.
+Sepolia, Base Sepolia and OP Sepolia.
 
 | Change | On Ethereum | What each L2 needs | Measured |
 | --- | --- | --- | --- |
@@ -13,8 +13,8 @@ Sepolia, Base Sepolia and OP Sepolia on 2026-12-06.
 
 ## Why a grant or a revocation travels
 
-An L2 only knows the Ethereum block its `L1Block` holds. On 2026-12-06 that was about 5 blocks
-behind Sepolia's head on OP Sepolia and about 25 (5 minutes) on Base Sepolia. A grant or a
+An L2 only knows the Ethereum block its `L1Block` holds. In the measured runs that was about 5
+blocks behind Sepolia's head on OP Sepolia and about 25 (5 minutes) on Base Sepolia. A grant or a
 revocation in a newer block is invisible to the L2 until it catches up.
 
 Header evidence always uses the block the L2 holds, so it follows as soon as the L2 does.
