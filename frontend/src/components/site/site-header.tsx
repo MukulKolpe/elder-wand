@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ConnectButton } from "@/components/wallet/connect-button";
+import { NEW_TAB } from "@/lib/links";
 import { LogoMark } from "./logo-mark";
 
 export const REPOSITORY = "https://github.com/MukulKolpe/elder-wand";
@@ -45,6 +46,7 @@ export function SiteHeader() {
           ))}
           <a
             href={REPOSITORY}
+            {...NEW_TAB}
             className="hidden rounded-full px-3 py-2 font-heading text-sm tracking-[0.14em] text-parchment-dim uppercase transition-colors hover:text-gold-bright xl:block"
           >
             Code

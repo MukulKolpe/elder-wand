@@ -2,6 +2,7 @@ import Link from "next/link";
 import { InscribedTitle } from "@/components/magic/inscribed-title";
 import { REPOSITORY } from "@/components/site/site-header";
 import { Button } from "@/components/ui/button";
+import { NEW_TAB } from "@/lib/links";
 import { HeroScene } from "./hero-scene";
 
 const FACTS = [
@@ -69,7 +70,9 @@ export function Hero() {
               variant="ghost"
               className="h-13 px-6 font-heading text-base tracking-[0.15em] text-parchment-dim uppercase"
             >
-              <a href={REPOSITORY}>Code ↗</a>
+              <a href={REPOSITORY} {...NEW_TAB}>
+                Code ↗
+              </a>
             </Button>
           </div>
           <dl

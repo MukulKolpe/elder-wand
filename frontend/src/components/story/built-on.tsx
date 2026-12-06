@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { NEW_TAB } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import { LINKS, STARS, type Star } from "./built-on-stars";
 import { Section } from "./section";
@@ -25,6 +26,7 @@ function Detail({ star }: { star: Star }) {
       </p>
       <a
         href={star.href}
+        {...NEW_TAB}
         className="mt-5 inline-block text-parchment-dim underline underline-offset-4 hover:text-gold"
       >
         Read more ↗
