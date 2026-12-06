@@ -11,7 +11,7 @@ Solidity for Elder Wand, built with [Foundry](https://book.getfoundry.sh/).
 | `src/oracle/` | Records Ethereum's state root on an L2 | Done |
 | `src/ens/` | Reads ENSv2 roles and expiry from a storage proof | Done |
 | `src/account/` | The wallet that obeys an ENSv2 name, and its CREATE2 factory | Done |
-| `script/` | Deployment | Next |
+| `script/` | Deterministic deployment to every OP Stack chain | Done |
 | `test/` | Unit tests, with recorded Sepolia data in `test/fixtures/` | |
 
 ## How an L2 learns Ethereum's state
@@ -96,6 +96,31 @@ make fmt
 ```
 
 CI runs the same formatting, build and test steps from the repository root.
+
+## Deployments
+
+`script/Deploy.s.sol` deploys through the standard CREATE2 deployer at
+`0x4e59b44847b379578588920cA78FbF26c0B4956C` with one fixed salt, so each contract has the same
+address on every chain:
+
+| Contract | Address |
+| --- | --- |
+| `L1StateOracle` | `0xD176Db95C8572CCB72719f81B24916E74Dfc59C1` |
+| `EnsRoleVerifier` | `0x84066725442256706E544A02555974540CC151B2` |
+| `WandFactory` | `0x67a7e3024F47B2a98c6A3B0762622E21a1523e2d` |
+
+They are live on Base Sepolia (84532) and OP Sepolia (11155420). `deployments/<chainId>.json`
+records them, and `broadcast/` holds the transactions. `test_MatchesTheRecordedDeployments` fails
+if a contract's code changes without a new deployment.
+
+To deploy, fill in `DEPLOYER_PRIVATE_KEY` and the RPC URLs in `.env`, then:
+
+```sh
+make deploy-base-sepolia
+make deploy-op-sepolia
+```
+
+The script skips anything already deployed, so running it again changes nothing.
 
 ## Compiler
 

@@ -6,6 +6,8 @@ out/
 !/broadcast
 /broadcast/*/31337/
 /broadcast/**/dry-run/
+# Keep only the latest run of each deployment
+/broadcast/**/run-[0-9]*.json
 
 # Docs
 docs/
