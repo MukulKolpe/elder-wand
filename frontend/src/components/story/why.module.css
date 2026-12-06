@@ -1,0 +1,51 @@
+/* Without: separate keys, each tied to its chain by a nervous ember dash. */
+.tangle {
+  fill: none;
+  stroke: var(--color-ember);
+  stroke-width: 1.6;
+  stroke-dasharray: 3 7;
+  opacity: 0.75;
+  animation: crawl 1.4s linear infinite;
+}
+
+.tangle:nth-of-type(2n) {
+  animation-duration: 2.1s;
+  animation-direction: reverse;
+}
+
+@keyframes crawl {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+.key {
+  animation: jitter 3.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.key:nth-of-type(2) {
+  animation-delay: -1.1s;
+}
+
+.key:nth-of-type(3) {
+  animation-delay: -2.2s;
+}
+
+@keyframes jitter {
+  0%,
+  100% {
+    rotate: -4deg;
+  }
+  50% {
+    rotate: 5deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tangle,
+  .key {
+    animation: none;
+  }
+}
