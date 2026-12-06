@@ -1,0 +1,25 @@
+{
+  "name": "@elder-wand/prover",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Builds the Ethereum proofs an Elder Wand wallet checks on an L2",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "check": "biome check .",
+    "format": "biome check --write ."
+  },
+  "dependencies": {
+    "viem": "2.58.8"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@types/bun": "1.4.5",
+    "typescript": "7.0.2"
+  }
+}

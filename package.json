@@ -1,0 +1,7 @@
+{
+  "name": "elder-wand",
+  "private": true,
+  "workspaces": [
+    "prover"
+  ]
+}
