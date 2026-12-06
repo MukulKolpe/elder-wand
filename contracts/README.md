@@ -12,7 +12,7 @@ Solidity for Elder Wand, built with [Foundry](https://book.getfoundry.sh/).
 | `src/ens/` | Reads ENSv2 roles and expiry from a storage proof | Done |
 | `src/account/` | The wallet that obeys an ENSv2 name, and its CREATE2 factory | Done |
 | `script/` | Deterministic deployment to every OP Stack chain | Done |
-| `script/SetupName.s.sol`, `script/CreateWallet.s.sol` | The agent's ENSv2 name on Sepolia, and its wallet on each L2 | Done |
+| `script/SetupName.s.sol`, `script/CreateWallet.s.sol` | The agent's ENSv2 name on Sepolia, and the agent's and apprentice's wallets on each L2 | Done |
 | `test/` | Unit tests, with recorded Sepolia data in `test/fixtures/` | |
 
 ## How an L2 learns Ethereum's state
@@ -75,9 +75,9 @@ that: once a block from after the revocation is checkpointed, older evidence wor
 checkpoint is newer and the rule skips it.
 
 The agent's wallet uses one hour and two minutes. With a keeper checkpointing every 30 seconds, a
-revocation takes effect after the L2's lag, the next checkpoint and `maxLag`: about 8 minutes on
-Base Sepolia and 4 on OP Sepolia. The rule needs someone to checkpoint after the revocation. Anyone
-may, so whoever revokes can do it themselves.
+revocation takes effect after the L2's lag, the next checkpoint and `maxLag`. Measured live on
+2026-12-06: about 8½ minutes on Base Sepolia and 3 on OP Sepolia. The rule needs someone to
+checkpoint after the revocation. Anyone may, so whoever revokes can do it themselves.
 
 Checked live on Base Sepolia on 2026-12-06, with the agent's evidence from Ethereum block
 12281505:
@@ -201,6 +201,36 @@ about 0.002 gwei at the time.
 `test/script/SetupName.t.sol` runs the same steps against the real ENSv2 contracts on a Sepolia
 fork, and checks that the slots the prover reads match the subname registry's storage. It needs
 `SEPOLIA_RPC_URL` and is skipped without it.
+
+## The apprentice
+
+`apprentice.elderwand.eth` sits in the same registry. The owner hands it out one term at a
+time: a single `register` makes a key the name's owner until the term ends, holding only
+`SET_RESOLVER`, so it can neither renew the name nor pass it on.
+
+| | Address |
+| --- | --- |
+| Apprentice wallet on Base Sepolia and OP Sepolia | `0xEDa9399b3f2E798d484CB41244E0D00187Ef7546` |
+
+```sh
+make apprentice-wallet-base-sepolia
+make apprentice-wallet-op-sepolia
+```
+
+The wallet's binding is the agent's with the label `apprentice`, recorded in
+`deployments/apprentice-wallet.json`. Its master is whoever holds the name's wand during a term,
+so every apprentice inherits the same wallet and whatever is left in it.
+
+A term ends without a transaction. The verifier compares the name's expiry, proved from
+Ethereum, with the L2's own clock, so every wallet refuses the apprentice at the same second, on
+every chain. A revocation has to travel instead: the L2 has to see the block, a keeper has to
+checkpoint it, and `maxLag` has to pass.
+
+Registering the name again after a term starts a new access-control version, so the last
+apprentice's grant stays in storage under a version the entry no longer names, and the proof
+cannot reach it. `test/ens/AgentRegistryFork.t.sol` checks this and the rest of the lifecycle on
+the live registry, as its owner, on a Sepolia fork: hiring, lapsing at the expiry second, rehiring,
+ending a term early with `unregister`, and revoking and regranting the agent's wand.
 
 ## Compiler
 
