@@ -1,4 +1,5 @@
 import type { ReactNode, Ref } from "react";
+import { NEW_TAB } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import { blockText } from "@/lib/wand/chronicle";
 import { shortAddress, type WandState } from "@/lib/wand/state";
@@ -104,6 +105,7 @@ export function NameCard({ state, fallback, ref }: Props) {
       </dl>
       <a
         href={REGISTRY_URL}
+        {...NEW_TAB}
         className="mt-5 inline-block text-parchment-dim underline-offset-4 hover:text-gold hover:underline"
       >
         The name's registry on Sepolia ↗

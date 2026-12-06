@@ -1,5 +1,6 @@
 import { DEPLOYMENT } from "@elder-wand/prover";
 import Link from "next/link";
+import { NEW_TAB } from "@/lib/links";
 import { LogoMark } from "./logo-mark";
 import { REPOSITORY } from "./site-header";
 
@@ -55,18 +56,22 @@ export function SiteFooter() {
             {CONTRACTS.map((c) => (
               <li key={c.label}>
                 <span className="text-parchment">{c.label}</span>{" "}
-                <a href={`${BASE}/${c.address}`} className={LINK}>
+                <a href={`${BASE}/${c.address}`} className={LINK} {...NEW_TAB}>
                   Base
                 </a>{" "}
                 ·{" "}
-                <a href={`${OP}/${c.address}`} className={LINK}>
+                <a href={`${OP}/${c.address}`} className={LINK} {...NEW_TAB}>
                   OP
                 </a>
               </li>
             ))}
             <li>
               <span className="text-parchment">Name registry</span>{" "}
-              <a href={`${SEPOLIA}/0xe57152dd39038d55f045edf6769FE1ab75244764`} className={LINK}>
+              <a
+                href={`${SEPOLIA}/0xe57152dd39038d55f045edf6769FE1ab75244764`}
+                className={LINK}
+                {...NEW_TAB}
+              >
                 Sepolia
               </a>
             </li>
@@ -77,13 +82,13 @@ export function SiteFooter() {
           <ul className="mt-4 grid gap-3">
             {READING.map((r) => (
               <li key={r.href}>
-                <a href={r.href} className={LINK}>
+                <a href={r.href} className={LINK} {...NEW_TAB}>
                   {r.label}
                 </a>
               </li>
             ))}
             <li>
-              <a href={REPOSITORY} className={LINK}>
+              <a href={REPOSITORY} className={LINK} {...NEW_TAB}>
                 The source on GitHub
               </a>
             </li>

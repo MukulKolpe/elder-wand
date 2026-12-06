@@ -5,6 +5,7 @@ import { useState } from "react";
 import { type Hex, parseEventLogs } from "viem";
 import { baseSepolia, optimismSepolia } from "viem/chains";
 import { useWallet, walletErrorText } from "@/components/wallet/wallet-provider";
+import { NEW_TAB } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import { blockText } from "@/lib/wand/chronicle";
 import type { Seal } from "@/lib/wand/seal";
@@ -58,6 +59,7 @@ export function PressSeal({ chainId, chainName, explorer, urgent }: Props) {
   const link = "hash" in step && step.hash && (
     <a
       href={`${explorer}/tx/${step.hash}`}
+      {...NEW_TAB}
       className="ml-1 text-parchment-dim underline underline-offset-4 hover:text-gold"
     >
       transaction ↗
