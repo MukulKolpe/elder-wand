@@ -30,13 +30,18 @@ export const oracleAbi = parseAbi([
   ...proofErrors,
 ]);
 
-/** `WandAccount`: the parts a signer and a payer use. */
+/** `WandAccount`: the parts a signer, a payer and a relayer use. */
 export const wandAccountAbi = parseAbi([
+  "struct Call { address target; uint256 value; bytes data; }",
   "function isValidSignature(bytes32 hash, bytes signature) view returns (bytes4)",
+  "function executeWithSignature(Call[] calls, uint256 deadline, bytes signature)",
   "function messageDigest(bytes32 hash) view returns (bytes32)",
+  "function executionDigest(Call[] calls, uint256 nonce, uint256 deadline) view returns (bytes32)",
   "function nonce() view returns (uint256)",
+  "event Executed(address indexed master, uint256 callCount)",
   "error InvalidSignature()",
   "error SignatureExpired(uint256 deadline)",
+  "error CallFailed(uint256 index, bytes reason)",
   "error TheWandWontObey(address master, bytes reason)",
 ]);
 
