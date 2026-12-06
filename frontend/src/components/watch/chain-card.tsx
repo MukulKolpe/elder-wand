@@ -1,4 +1,5 @@
 import type { ReactNode, Ref } from "react";
+import { NEW_TAB } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import { blockText } from "@/lib/wand/chronicle";
 import {
@@ -57,6 +58,7 @@ export function ChainCard({ chain, thread, ethereum, readAt, maxAge, stamped, re
           <h3 className="mt-1 text-2xl text-parchment">{chain.name}</h3>
           <a
             href={`${chain.explorer}/address/${chain.wallet}`}
+            {...NEW_TAB}
             className="font-mono text-sm text-parchment-dim underline-offset-4 hover:text-gold hover:underline"
           >
             {shortAddress(chain.wallet)} ↗

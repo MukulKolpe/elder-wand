@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { getAddress, isAddress } from "viem";
 import { sepolia } from "viem/chains";
 import { useWallet, walletErrorText } from "@/components/wallet/wallet-provider";
+import { NEW_TAB } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import { blockText } from "@/lib/wand/chronicle";
 import type { Powers } from "@/lib/wand/powers";
@@ -230,6 +231,7 @@ export function OwnerConsole({ state }: { state?: WandState }) {
               Landed in Ethereum block {blockText(Number(step.landed.block))}. {step.text}{" "}
               <a
                 href={`${SEPOLIA_TX}/${step.landed.txHash}`}
+                {...NEW_TAB}
                 className="text-parchment-dim underline underline-offset-4 hover:text-gold"
               >
                 transaction ↗
