@@ -37,6 +37,7 @@ contract WandAccount is IWandAccount {
     uint256 internal immutable LABEL_ID;
     uint256 internal immutable ROLE_BITMAP;
     uint256 internal immutable MAX_AGE;
+    uint256 internal immutable MAX_LAG;
 
     /// @inheritdoc IWandAccount
     uint256 public nonce;
@@ -50,6 +51,7 @@ contract WandAccount is IWandAccount {
         LABEL_ID = b.labelId;
         ROLE_BITMAP = b.roleBitmap;
         MAX_AGE = b.maxAge;
+        MAX_LAG = b.maxLag;
     }
 
     receive() external payable { }
@@ -57,7 +59,11 @@ contract WandAccount is IWandAccount {
     /// @inheritdoc IWandAccount
     function binding() external view returns (Binding memory) {
         return Binding({
-            registry: REGISTRY, labelId: LABEL_ID, roleBitmap: ROLE_BITMAP, maxAge: MAX_AGE
+            registry: REGISTRY,
+            labelId: LABEL_ID,
+            roleBitmap: ROLE_BITMAP,
+            maxAge: MAX_AGE,
+            maxLag: MAX_LAG
         });
     }
 
@@ -188,7 +194,8 @@ contract WandAccount is IWandAccount {
             labelId: LABEL_ID,
             account: master,
             roleBitmap: ROLE_BITMAP,
-            maxAge: MAX_AGE
+            maxAge: MAX_AGE,
+            maxLag: MAX_LAG
         });
     }
 

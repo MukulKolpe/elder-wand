@@ -60,6 +60,24 @@ contract WandAccountLiveTest is VerifierFixture {
         wand.execute(_pay(0.1 ether), _fromHeader(_holderProof()));
     }
 
+    function test_RevertWhen_TheMasterFallsBackOnAnOlderCheckpoint() public {
+        // As after a revocation: a keeper has checkpointed a later block, and the master offers
+        // evidence from before it, when the role was still held.
+        oracle.checkpoint(header);
+        _checkpointNewerBy(MAX_LAG + 1);
+        _expectRefusal(
+            holder,
+            abi.encodeWithSelector(
+                IEnsRoleVerifier.SupersededState.selector,
+                timestamp,
+                timestamp + MAX_LAG + 1,
+                MAX_LAG
+            )
+        );
+        vm.prank(holder);
+        wand.execute(_pay(0.1 ether), _fromCheckpoint(_holderProof()));
+    }
+
     function test_RevertWhen_TheNameHasExpired() public {
         // A wallet that accepts state of any age, so only the expiry stops it.
         WandAccount patient = new WandAccount(verifier, _binding(type(uint256).max));
@@ -99,7 +117,11 @@ contract WandAccountLiveTest is VerifierFixture {
 
     function _binding(uint256 maxAge) internal view returns (IWandAccount.Binding memory) {
         return IWandAccount.Binding({
-            registry: registry, labelId: labelId, roleBitmap: ROLE_SET_RESOLVER, maxAge: maxAge
+            registry: registry,
+            labelId: labelId,
+            roleBitmap: ROLE_SET_RESOLVER,
+            maxAge: maxAge,
+            maxLag: MAX_LAG
         });
     }
 

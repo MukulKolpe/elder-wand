@@ -66,7 +66,10 @@ export async function checkTheWand(l2: PublicClient, master: Hex, evidence: Evid
       address: DEPLOYMENT.verifier,
       abi: verifierAbi,
       functionName: "verify",
-      args: [{ ...query, roleBitmap: AGENT.roleBitmap, maxAge: AGENT.maxAge }, built.evidence],
+      args: [
+        { ...query, roleBitmap: AGENT.roleBitmap, maxAge: AGENT.maxAge, maxLag: AGENT.maxLag },
+        built.evidence,
+      ],
     });
     return { ...seen, obeys: true as const };
   } catch (error) {

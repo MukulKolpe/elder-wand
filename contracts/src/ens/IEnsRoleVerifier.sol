@@ -19,6 +19,10 @@ interface IEnsRoleVerifier {
         uint256 roleBitmap;
         /// @dev The oldest Ethereum state accepted, in seconds before now.
         uint256 maxAge;
+        /// @dev How far checkpoint evidence may trail the oracle's newest checkpoint, in seconds
+        /// of Ethereum time. Once a block from after a revocation is checkpointed, evidence from
+        /// before it stops working within this window. Header evidence is always the newest.
+        uint256 maxLag;
     }
 
     /// @notice The evidence for a query, passed ABI-encoded.
@@ -36,12 +40,14 @@ interface IEnsRoleVerifier {
 
     error EmptyRoleQuery();
     error StaleState(uint256 l1Timestamp, uint256 maxAge);
+    error SupersededState(uint256 l1Timestamp, uint256 newestTimestamp, uint256 maxLag);
     error NameExpired(uint64 expiry);
     error MissingRoles(uint256 held, uint256 wanted);
     error StorageRootNotCached(address registry, uint256 l1Block);
 
     /// @notice Returns the account's role bitmap on the name if every queried role is held, the
-    /// state is fresh enough, and the name has not expired. Reverts otherwise.
+    /// state is fresh enough and not superseded by a newer checkpoint, and the name has not
+    /// expired. Reverts otherwise.
     function verify(Query calldata query, bytes calldata evidence)
         external
         view

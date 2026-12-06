@@ -34,6 +34,7 @@ contract EnsRoleVerifier is IEnsRoleVerifier {
         if (block.timestamp > l1Timestamp && block.timestamp - l1Timestamp > query.maxAge) {
             revert StaleState(l1Timestamp, query.maxAge);
         }
+        if (e.header.length == 0) _checkNotSuperseded(l1Timestamp, query.maxLag);
 
         EnsRoleProof.NameRoles memory r;
         if (e.proof.accountProof.length == 0) {
@@ -83,6 +84,16 @@ contract EnsRoleVerifier is IEnsRoleVerifier {
     }
 
     /// @dev The Ethereum block, state root and timestamp the evidence points at.
+    /// @dev Checkpoint evidence may name any recorded block, including one from before a
+    /// revocation. Holding it close to the newest checkpoint makes a revocation take effect once a
+    /// later block is checkpointed, rather than only after `maxAge`.
+    function _checkNotSuperseded(uint256 l1Timestamp, uint256 maxLag) private view {
+        (,, uint256 newest) = ORACLE.latest();
+        if (newest > l1Timestamp && newest - l1Timestamp > maxLag) {
+            revert SupersededState(l1Timestamp, newest, maxLag);
+        }
+    }
+
     function _state(Evidence memory e)
         private
         view

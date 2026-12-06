@@ -121,6 +121,7 @@ contract WandAccountSignatureTest is WandAccountBase {
         assertEq(b.labelId, LABEL_ID);
         assertEq(b.roleBitmap, ROLE);
         assertEq(b.maxAge, MAX_AGE);
+        assertEq(b.maxLag, MAX_LAG);
         assertEq(address(wand.VERIFIER()), address(verifier));
     }
 
