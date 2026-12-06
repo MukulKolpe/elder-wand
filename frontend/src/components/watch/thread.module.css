@@ -1,0 +1,115 @@
+.thread path {
+  fill: none;
+}
+
+.glow {
+  stroke-width: 8;
+  opacity: 0.3;
+  filter: blur(4px);
+}
+
+.core {
+  stroke-width: 1.6;
+}
+
+/* Motes of light running from the name to the wallet. */
+.flow {
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.6 7;
+  animation: flow 1.8s linear infinite;
+}
+
+.bound .glow,
+.bound .core {
+  stroke: var(--color-gold);
+}
+.bound .flow {
+  stroke: var(--color-gold-bright);
+}
+
+/* Revoked on Ethereum, still accepted here: the thread frays and flickers. */
+.unravelling .glow,
+.unravelling .core {
+  stroke: var(--color-ember);
+}
+.unravelling .core {
+  stroke-dasharray: 5 2.5;
+  animation: flicker 1.1s steps(2) infinite;
+}
+.unravelling .flow {
+  stroke: var(--color-gold);
+  animation-duration: 3.6s;
+}
+
+/* Granted on Ethereum, not yet seen here: a pale thread still being spun. */
+.binding .glow,
+.binding .core,
+.binding .flow {
+  stroke: var(--color-moon);
+}
+.binding .core {
+  opacity: 0.45;
+}
+
+/* Refused: the thread is cut in the middle and embers fall from the cut. */
+.severed .glow {
+  stroke: var(--color-ember-deep);
+  opacity: 0.18;
+}
+.severed .core {
+  stroke: var(--color-ember-deep);
+  stroke-dasharray: 43 14 43;
+}
+.severed .flow {
+  display: none;
+}
+
+.faint .core {
+  stroke: var(--color-parchment-faint);
+  stroke-dasharray: 0.5 2;
+  opacity: 0.6;
+}
+.faint .glow,
+.faint .flow {
+  display: none;
+}
+
+.ember {
+  fill: var(--color-ember);
+  animation: fall 2.6s ease-in infinite both;
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -7.6;
+  }
+}
+
+@keyframes flicker {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes fall {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--drift), 64px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow,
+  .core,
+  .ember {
+    animation: none;
+  }
+}
