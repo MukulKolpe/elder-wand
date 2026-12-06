@@ -30,6 +30,16 @@ export const oracleAbi = parseAbi([
   ...proofErrors,
 ]);
 
+/** `WandAccount`: the parts a signer and a payer use. */
+export const wandAccountAbi = parseAbi([
+  "function isValidSignature(bytes32 hash, bytes signature) view returns (bytes4)",
+  "function messageDigest(bytes32 hash) view returns (bytes32)",
+  "function nonce() view returns (uint256)",
+  "error InvalidSignature()",
+  "error SignatureExpired(uint256 deadline)",
+  "error TheWandWontObey(address master, bytes reason)",
+]);
+
 /** `EnsRoleVerifier`. Includes the oracle's errors, which `verify` passes through. */
 export const verifierAbi = parseAbi([
   "struct Query { address registry; uint256 labelId; address account; uint256 roleBitmap; uint256 maxAge; }",
