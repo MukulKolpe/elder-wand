@@ -1,0 +1,55 @@
+name: prover
+
+permissions: {}
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "prover/**"
+      - "contracts/test/fixtures/**"
+      - "contracts/deployments/**"
+      - "package.json"
+      - "bun.lock"
+      - ".github/workflows/prover.yml"
+  pull_request:
+    paths:
+      - "prover/**"
+      - "contracts/test/fixtures/**"
+      - "contracts/deployments/**"
+      - "package.json"
+      - "bun.lock"
+      - ".github/workflows/prover.yml"
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: Bun
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: prover
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.2.10
+
+      - name: Install dependencies
+        working-directory: .
+        run: bun install --frozen-lockfile
+
+      - name: Check formatting and lint
+        run: bun run check
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Test
+        run: bun test
