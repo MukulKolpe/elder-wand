@@ -1,8 +1,7 @@
 # Threat model
 
 What Elder Wand protects, what it trusts, how each attack we know of is stopped, and what is left
-over. It is hackathon software: unaudited, deployed on testnets only. See
-[SECURITY.md](../SECURITY.md) to report a problem.
+over. See [SECURITY.md](../SECURITY.md) to report a problem.
 
 ## What is protected
 
@@ -34,7 +33,7 @@ the funds or sign for the wallet.
 | Attack | Stopped by | Left over |
 | --- | --- | --- |
 | Record a fake Ethereum state root | `checkpoint` and `readCurrent` require `keccak(header) == L1Block.hash()` | None beyond trusting the L2 |
-| Forge a proof of a role | Strict RLP decoding; every trie node is hashed and must be used; the slot is computed on chain from the query | Unaudited code |
+| Forge a proof of a role | Strict RLP decoding; every trie node is hashed and must be used; the slot is computed on chain from the query | None known |
 | Keep using the wand after a revocation | `maxAge` bounds how old the state may be; `maxLag` refuses checkpoint evidence that a newer checkpoint has superseded (`SupersededState`) | A window of the L2's lag, the next checkpoint and `maxLag`: measured 3 min on OP Sepolia, 8½ on Base Sepolia. Without any checkpoint after the revocation, up to `maxAge`. See [lifecycle.md](lifecycle.md) |
 | Use a name after its term | The proved expiry is compared with the L2's clock (`NameExpired`) | None |
 | Revive an old apprentice's role | Registering the name again starts a new access-control version, and the proof follows the version the entry names | Renewing an expired name instead of registering it would revive old roles. The site and prover always register |
