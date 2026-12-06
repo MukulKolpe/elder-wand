@@ -1,19 +1,20 @@
 import { describe, expect, test } from "bun:test";
 import {
   AGENT,
+  APPRENTICE,
   BASE_SEPOLIA_USDC,
   decodeWandSignature,
-  toWandSigner,
+  type WandName,
   wandMessageDigest,
 } from "@elder-wand/prover";
 import type { FacilitatorClient } from "@x402/core/server";
 import type { PaymentPayload, PaymentRequirements } from "@x402/core/types";
-import { ExactEvmScheme } from "@x402/evm/exact/client";
-import { decodePaymentResponseHeader, wrapFetchWithPayment, x402Client } from "@x402/fetch";
+import { decodePaymentResponseHeader } from "@x402/fetch";
 import { type Address, type Hex, hashTypedData, keccak256, recoverAddress, toHex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { baseSepolia } from "viem/chains";
 import { createApp, NETWORK } from "../src/server";
+import { payingFetch } from "../src/wand";
 
 const payTo: Address = "0x000000000000000000000000000000000000bEEF";
 const master = privateKeyToAccount(keccak256(toHex("elder-wand showcase master")));
@@ -30,7 +31,11 @@ type Authorization = {
 };
 
 /** What the wallet's `isValidSignature` checks, done off chain: who signed, and over what. */
-async function signedByMaster(payload: PaymentPayload, requirements: PaymentRequirements) {
+async function signedByMaster(
+  payload: PaymentPayload,
+  requirements: PaymentRequirements,
+  wallet: Address,
+) {
   const { authorization, signature } = payload.payload as {
     authorization: Authorization;
     signature: Hex;
@@ -62,11 +67,11 @@ async function signedByMaster(payload: PaymentPayload, requirements: PaymentRequ
   });
   const parts = decodeWandSignature(signature);
   const signer = await recoverAddress({
-    hash: wandMessageDigest(baseSepolia.id, AGENT.wallet, transfer),
+    hash: wandMessageDigest(baseSepolia.id, wallet, transfer),
     signature: parts.ecdsa,
   });
   return (
-    authorization.from === AGENT.wallet &&
+    authorization.from === wallet &&
     authorization.to === requirements.payTo &&
     parts.master === master.address &&
     signer === master.address &&
@@ -75,7 +80,8 @@ async function signedByMaster(payload: PaymentPayload, requirements: PaymentRequ
 }
 
 /** A facilitator that checks the wand signature itself and pretends to settle. */
-function stubFacilitator(options: { wandObeys: boolean }) {
+function stubFacilitator(options: { wandObeys: boolean; wallet?: Address }) {
+  const wallet = options.wallet ?? AGENT.wallet;
   const calls = { verify: 0, settle: 0 };
   const facilitator: FacilitatorClient = {
     async getSupported() {
@@ -87,32 +93,23 @@ function stubFacilitator(options: { wandObeys: boolean }) {
     },
     async verify(payload, requirements) {
       calls.verify++;
-      const isValid = options.wandObeys && (await signedByMaster(payload, requirements));
+      const isValid = options.wandObeys && (await signedByMaster(payload, requirements, wallet));
       return isValid
-        ? { isValid, payer: AGENT.wallet }
-        : { isValid, invalidReason: "invalid_exact_evm_payload_signature", payer: AGENT.wallet };
+        ? { isValid, payer: wallet }
+        : { isValid, invalidReason: "invalid_exact_evm_payload_signature", payer: wallet };
     },
     async settle() {
       calls.settle++;
-      return { success: true, transaction: settledTx, network: NETWORK, payer: AGENT.wallet };
+      return { success: true, transaction: settledTx, network: NETWORK, payer: wallet };
     },
   };
   return { facilitator, calls };
 }
 
-function payingFetchAgainst(app: ReturnType<typeof createApp>) {
-  const signer = toWandSigner({
-    wallet: AGENT.wallet,
-    chainId: baseSepolia.id,
-    master,
-    evidence: async () => evidence,
-  });
+function payingFetchAgainst(app: ReturnType<typeof createApp>, name: WandName = AGENT) {
   const viaApp = ((input: Request | string | URL, init?: RequestInit) =>
     app.request(input, init)) as typeof fetch;
-  return wrapFetchWithPayment(
-    viaApp,
-    new x402Client().register(NETWORK, new ExactEvmScheme(signer)),
-  );
+  return payingFetch(name, master, async () => evidence, viaApp);
 }
 
 describe("the spell API", () => {
@@ -132,20 +129,24 @@ describe("the spell API", () => {
     });
   });
 
-  test("serves a spell once the wallet pays", async () => {
-    const { facilitator, calls } = stubFacilitator({ wandObeys: true });
-    const response = await payingFetchAgainst(createApp({ payTo, facilitator }))(
-      "http://localhost/spell",
-    );
+  test.each([AGENT, APPRENTICE].map((name) => [name.name, name] as const))(
+    "serves a spell once %s's wallet pays",
+    async (_, name: WandName) => {
+      const { facilitator, calls } = stubFacilitator({ wandObeys: true, wallet: name.wallet });
+      const response = await payingFetchAgainst(
+        createApp({ payTo, facilitator }),
+        name,
+      )("http://localhost/spell");
 
-    expect(response.status).toBe(200);
-    const body = (await response.json()) as { spell: string };
-    expect(body.spell).toBeString();
-    const settled = decodePaymentResponseHeader(response.headers.get("PAYMENT-RESPONSE") ?? "");
-    expect(settled.transaction).toBe(settledTx);
-    expect(settled.payer).toBe(AGENT.wallet);
-    expect(calls).toEqual({ verify: 1, settle: 1 });
-  });
+      expect(response.status).toBe(200);
+      const body = (await response.json()) as { spell: string };
+      expect(body.spell).toBeString();
+      const settled = decodePaymentResponseHeader(response.headers.get("PAYMENT-RESPONSE") ?? "");
+      expect(settled.transaction).toBe(settledTx);
+      expect(settled.payer).toBe(name.wallet);
+      expect(calls).toEqual({ verify: 1, settle: 1 });
+    },
+  );
 
   test("serves nothing and settles nothing when the wand won't obey", async () => {
     const { facilitator, calls } = stubFacilitator({ wandObeys: false });
