@@ -81,6 +81,23 @@ const signer = toWandSigner({
 
 `showcase/` pays a real x402 API this way.
 
+`signExecution` signs calls for the wallet's `executeWithSignature`, at its current nonce and with
+a deadline. The master needs no gas: anyone may send the signature, and may refresh the evidence
+inside it first. `wandExecutionDigest` matches the wallet's `executionDigest`, checked against the
+deployed wallet in the tests.
+
+## Writing to the agent registry
+
+`src/registry.ts` sends the ENSv2 transactions the showcase uses, as the owner of `elderwand.eth`:
+
+| Function | Registry call | What it does |
+| --- | --- | --- |
+| `hire` | `unregister` if a term is running, then `register` | Makes a key the name's owner for one term, holding only the wand role |
+| `revokeRoles` | `revokeRoles` | Takes the wand from a key |
+| `grantRoles` | `grantRoles` | Gives it back |
+
+Each one simulates first, so the registry's error shows before any gas is spent.
+
 ## As a library
 
 ```ts
@@ -89,6 +106,8 @@ import {
   buildHeaderEvidence,
   buildLatestCheckpointEvidence,
   checkpointOnce,
+  hire,
+  signExecution,
   toWandSigner,
 } from "@elder-wand/prover";
 ```
