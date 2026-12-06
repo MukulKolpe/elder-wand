@@ -20,6 +20,10 @@ contract CreateWallet is Script {
     /// @notice How old the Ethereum state behind a check may be.
     uint256 public constant MAX_AGE = 1 hours;
 
+    /// @notice How far evidence may trail the newest checkpoint. With a keeper checkpointing every
+    /// 30 seconds, two minutes covers a payment that lands just after a new checkpoint.
+    uint256 public constant MAX_LAG = 2 minutes;
+
     function run() external returns (WandAccount wallet) {
         IWandAccount.Binding memory b = binding();
         string memory chainFile = string.concat(vm.toString(block.chainid), ".json");
@@ -38,7 +42,8 @@ contract CreateWallet is Script {
             registry: vm.parseJsonAddress(agent, ".registry"),
             labelId: uint256(vm.parseJsonBytes32(agent, ".agentLabelId")),
             roleBitmap: vm.parseJsonUint(agent, ".roleBitmap"),
-            maxAge: MAX_AGE
+            maxAge: MAX_AGE,
+            maxLag: MAX_LAG
         });
     }
 
@@ -48,6 +53,7 @@ contract CreateWallet is Script {
         vm.serializeBytes32(key, "labelId", bytes32(b.labelId));
         vm.serializeUint(key, "roleBitmap", b.roleBitmap);
         vm.serializeUint(key, "maxAge", b.maxAge);
+        vm.serializeUint(key, "maxLag", b.maxLag);
         vm.serializeBytes32(key, "salt", SALT);
         string memory json = vm.serializeAddress(key, "wallet", wallet);
         // forge-lint: disable-next-line(unsafe-cheatcode)

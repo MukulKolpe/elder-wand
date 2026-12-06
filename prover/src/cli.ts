@@ -36,6 +36,7 @@ prove options:
   --account <address>                 The account whose roles are proved
   --roles <names or number>           Roles to require, e.g. SET_RESOLVER (default SET_RESOLVER)
   --max-age <seconds>                 The oldest Ethereum state accepted (default 3600)
+  --max-lag <seconds>                 How far a checkpoint may trail the newest one (default 120)
   --checkpoint                        Prove against the oracle's latest checkpoint, not the header
   --print-evidence                    Print the ABI-encoded evidence
 
@@ -121,6 +122,7 @@ async function prove(argv: string[]) {
       account: { type: "string" },
       roles: { type: "string", default: "SET_RESOLVER" },
       "max-age": { type: "string", default: "3600" },
+      "max-lag": { type: "string", default: "120" },
       checkpoint: { type: "boolean", default: false },
       "print-evidence": { type: "boolean", default: false },
     },
@@ -145,6 +147,7 @@ async function prove(argv: string[]) {
     account,
     roleBitmap: parseRoles(values.roles),
     maxAge: BigInt(values["max-age"]),
+    maxLag: BigInt(values["max-lag"]),
   };
 
   let built: BuiltEvidence;

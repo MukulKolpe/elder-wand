@@ -30,6 +30,7 @@ contract CreateWalletTest is Test {
         assertEq(b.labelId, uint256(keccak256("agent")));
         assertEq(b.roleBitmap, 1 << 24, "SET_RESOLVER is the wand");
         assertEq(b.maxAge, script.MAX_AGE());
+        assertEq(b.maxLag, script.MAX_LAG());
     }
 
     function test_MatchesTheRecordedWallet() public {
@@ -43,6 +44,7 @@ contract CreateWalletTest is Test {
         assertEq(uint256(vm.parseJsonBytes32(wallet, ".labelId")), b.labelId);
         assertEq(vm.parseJsonUint(wallet, ".roleBitmap"), b.roleBitmap);
         assertEq(vm.parseJsonUint(wallet, ".maxAge"), b.maxAge);
+        assertEq(vm.parseJsonUint(wallet, ".maxLag"), b.maxLag);
         assertEq(vm.parseJsonBytes32(wallet, ".salt"), script.SALT());
     }
 

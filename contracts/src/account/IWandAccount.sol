@@ -17,6 +17,9 @@ interface IWandAccount {
         uint256 roleBitmap;
         /// @dev The oldest Ethereum state accepted, in seconds before now.
         uint256 maxAge;
+        /// @dev How far evidence may trail the oracle's newest checkpoint, in seconds. A revoked
+        /// master keeps the wallet only until a later block is checkpointed and this has passed.
+        uint256 maxLag;
     }
 
     /// @notice One call the wallet makes.

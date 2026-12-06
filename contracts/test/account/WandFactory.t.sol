@@ -95,7 +95,11 @@ contract WandFactoryTest is Test {
         returns (IWandAccount.Binding memory)
     {
         return IWandAccount.Binding({
-            registry: address(0xE45), labelId: labelId, roleBitmap: roles, maxAge: 1 hours
+            registry: address(0xE45),
+            labelId: labelId,
+            roleBitmap: roles,
+            maxAge: 1 hours,
+            maxLag: 2 minutes
         });
     }
 }

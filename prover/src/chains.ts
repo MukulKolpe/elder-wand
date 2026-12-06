@@ -7,8 +7,8 @@ import { baseSepolia, optimismSepolia, sepolia } from "viem/chains";
  */
 export const DEPLOYMENT = {
   oracle: "0xD176Db95C8572CCB72719f81B24916E74Dfc59C1",
-  verifier: "0x84066725442256706E544A02555974540CC151B2",
-  factory: "0x67a7e3024F47B2a98c6A3B0762622E21a1523e2d",
+  verifier: "0xAe8b35bB517A63e4DE31D137f003ac2Dd663933E",
+  factory: "0x0e4e763d7CE861A0063aED82488E838f438Ea8bd",
 } as const satisfies Record<string, Address>;
 
 /** The chain whose ENSv2 names the wallets obey. */
@@ -33,13 +33,15 @@ export const AGENT = {
   labelId: 0x314c1dfbbccab41a44cf9fefc21e632eb8e01bc0346d4414114d4c3dd0e9fdf1n,
   roleBitmap: 1n << 24n,
   maxAge: 3600n,
-  wallet: "0x4AD296D0fF8F9Bb7bADb7Bd84147Fe665e62D021",
+  maxLag: 120n,
+  wallet: "0x326AA7cbE29c05F2F748d61C0C06969151e68B1f",
 } as const satisfies {
   name: string;
   registry: Address;
   labelId: bigint;
   roleBitmap: bigint;
   maxAge: bigint;
+  maxLag: bigint;
   wallet: Address;
 };
 

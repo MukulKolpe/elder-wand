@@ -13,6 +13,7 @@ abstract contract WandAccountBase is Test {
     uint256 internal constant LABEL_ID = uint256(keccak256("agent"));
     uint256 internal constant ROLE = 1 << 24;
     uint256 internal constant MAX_AGE = 1 hours;
+    uint256 internal constant MAX_LAG = 2 minutes;
 
     MockEnsRoleVerifier internal verifier;
     WandAccount internal wand;
@@ -35,7 +36,11 @@ abstract contract WandAccountBase is Test {
         returns (IWandAccount.Binding memory)
     {
         return IWandAccount.Binding({
-            registry: REGISTRY, labelId: LABEL_ID, roleBitmap: roleBitmap, maxAge: maxAge
+            registry: REGISTRY,
+            labelId: LABEL_ID,
+            roleBitmap: roleBitmap,
+            maxAge: maxAge,
+            maxLag: MAX_LAG
         });
     }
 

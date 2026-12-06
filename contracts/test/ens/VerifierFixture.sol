@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 import { EnsRoleProof } from "../../src/ens/EnsRoleProof.sol";
 import { EnsRoleVerifier } from "../../src/ens/EnsRoleVerifier.sol";
 import { IEnsRoleVerifier } from "../../src/ens/IEnsRoleVerifier.sol";
+import { IL1StateOracle } from "../../src/oracle/IL1StateOracle.sol";
 import { L1StateOracle } from "../../src/oracle/L1StateOracle.sol";
 import { MockL1Block } from "../oracle/MockL1Block.sol";
 import { EnsFixture } from "./EnsFixture.sol";
@@ -16,6 +17,7 @@ abstract contract VerifierFixture is EnsFixture {
     uint256 internal constant ROLE_SET_RESOLVER_ADMIN = ROLE_SET_RESOLVER << 128;
     uint64 internal constant EXPIRY = 1_828_033_968;
     uint256 internal constant MAX_AGE = 1 hours;
+    uint256 internal constant MAX_LAG = 2 minutes;
 
     MockL1Block internal l1Block;
     L1StateOracle internal oracle;
@@ -40,7 +42,8 @@ abstract contract VerifierFixture is EnsFixture {
             labelId: labelId,
             account: account,
             roleBitmap: roles,
-            maxAge: MAX_AGE
+            maxAge: MAX_AGE,
+            maxLag: MAX_LAG
         });
     }
 
@@ -60,6 +63,17 @@ abstract contract VerifierFixture is EnsFixture {
     function _nonHolderProof() internal view returns (EnsRoleProof.Proof memory proof) {
         proof = _holderProof();
         proof.roleProof = nonHolderRoleProof;
+    }
+
+    /// @dev Pretends the oracle has since checkpointed a block `lag` seconds newer than the
+    /// fixture's, as a keeper would after a revocation. The fixture holds one real header, so the
+    /// newer checkpoint is mocked.
+    function _checkpointNewerBy(uint256 lag) internal {
+        vm.mockCall(
+            address(oracle),
+            abi.encodeCall(IL1StateOracle.latest, ()),
+            abi.encode(blockNumber + lag / 12, keccak256("a newer state root"), timestamp + lag)
+        );
     }
 
     /// @dev Makes the mock `L1Block` report `hash` as the current Ethereum block.

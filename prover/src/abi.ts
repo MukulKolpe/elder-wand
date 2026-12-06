@@ -42,7 +42,7 @@ export const wandAccountAbi = parseAbi([
 
 /** `EnsRoleVerifier`. Includes the oracle's errors, which `verify` passes through. */
 export const verifierAbi = parseAbi([
-  "struct Query { address registry; uint256 labelId; address account; uint256 roleBitmap; uint256 maxAge; }",
+  "struct Query { address registry; uint256 labelId; address account; uint256 roleBitmap; uint256 maxAge; uint256 maxLag; }",
   "function verify(Query query, bytes evidence) view returns (uint256 roles)",
   "function hasRoles(Query query, bytes evidence) view returns (bool)",
   "function cacheStorageRoot(address registry, uint256 l1Block, bytes[] accountProof) returns (bytes32 storageRoot)",
@@ -50,6 +50,7 @@ export const verifierAbi = parseAbi([
   "event StorageRootCached(address indexed registry, uint256 indexed l1Block, bytes32 storageRoot)",
   "error EmptyRoleQuery()",
   "error StaleState(uint256 l1Timestamp, uint256 maxAge)",
+  "error SupersededState(uint256 l1Timestamp, uint256 newestTimestamp, uint256 maxLag)",
   "error NameExpired(uint64 expiry)",
   "error MissingRoles(uint256 held, uint256 wanted)",
   "error StorageRootNotCached(address registry, uint256 l1Block)",

@@ -39,19 +39,20 @@ test("the agent constants match the recorded name and wallet", () => {
   expect(BigInt(agentJson.roleBitmap)).toBe(AGENT.roleBitmap);
   expect(walletJson.wallet).toBe(AGENT.wallet);
   expect(BigInt(walletJson.maxAge)).toBe(AGENT.maxAge);
+  expect(BigInt(walletJson.maxLag)).toBe(AGENT.maxLag);
 });
 
 describe("wandMessageDigest", () => {
   // Read from the deployed wallet with `messageDigest(hash)` on each chain.
   test("matches the wallet on Base Sepolia", () => {
     expect(wandMessageDigest(baseSepolia.id, AGENT.wallet, hash)).toBe(
-      "0xad542203e79f54d6b553a06fb32862ec9b1e4278e0b1562eeb30cf206275d98b",
+      "0x3ebd1b9108144fe76d72394643da87b293b1c3becac04ac231dd199e8af4c675",
     );
   });
 
   test("matches the wallet on OP Sepolia", () => {
     expect(wandMessageDigest(optimismSepolia.id, AGENT.wallet, hash)).toBe(
-      "0xd0dc7d341b9a44b1e854069250bd56eaa9b4ffd33d6bdd57add18f9d1a59fd07",
+      "0xa0dd491c3693d9182d4a219f36aa8aeceaccd18862128cb5ee47e886e1d50b48",
     );
   });
 
