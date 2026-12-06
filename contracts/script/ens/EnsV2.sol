@@ -82,6 +82,7 @@ interface IUserRegistry {
         uint256 roleBitmap,
         uint64 expiry
     ) external returns (uint256 tokenId);
+    function unregister(uint256 anyId) external;
     function setParent(address parent, string calldata label) external;
     function grantRoles(uint256 anyId, uint256 roleBitmap, address account) external returns (bool);
     function revokeRoles(uint256 anyId, uint256 roleBitmap, address account) external returns (bool);
