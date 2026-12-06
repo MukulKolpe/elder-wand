@@ -12,6 +12,7 @@ Solidity for Elder Wand, built with [Foundry](https://book.getfoundry.sh/).
 | `src/ens/` | Reads ENSv2 roles and expiry from a storage proof | Done |
 | `src/account/` | The wallet that obeys an ENSv2 name, and its CREATE2 factory | Done |
 | `script/` | Deterministic deployment to every OP Stack chain | Done |
+| `script/SetupName.s.sol`, `script/CreateWallet.s.sol` | The agent's ENSv2 name on Sepolia, and its wallet on each L2 | Done |
 | `test/` | Unit tests, with recorded Sepolia data in `test/fixtures/` | |
 
 ## How an L2 learns Ethereum's state
@@ -121,6 +122,51 @@ make deploy-op-sepolia
 ```
 
 The script skips anything already deployed, so running it again changes nothing.
+
+## The agent's name
+
+`script/SetupName.s.sol` sets up the agent's name with Sepolia's ENSv2 contracts:
+
+1. Deploys a subname registry for `elderwand.eth`: a `UserRegistry` proxy from ENSv2's
+   `VerifiableFactory`.
+2. Registers `elderwand.eth` with that registry as its subregistry, paying in the mock USDC the
+   registrar accepts.
+3. Registers `agent.elderwand.eth` in it. The deployer owns the name and may grant or revoke
+   `SET_RESOLVER` on it, but does not hold that role itself.
+4. Grants the agent key `SET_RESOLVER` on `agent`. That role is the wand: the agent's wallet obeys
+   whoever holds it.
+
+Nobody holds `UPGRADE` on the subname registry, so its code, and with it the storage layout the
+proofs read, cannot change.
+
+| | Address |
+| --- | --- |
+| Subname registry for `elderwand.eth` | `0xe57152dd39038d55f045edf6769FE1ab75244764` |
+| Agent key, holds `SET_RESOLVER` on `agent` | `0xCf337613F7029ea7146888E85fCA98295DA9CA8e` |
+| Agent wallet on Base Sepolia and OP Sepolia | `0x4AD296D0fF8F9Bb7bADb7Bd84147Fe665e62D021` |
+
+`script/CreateWallet.s.sol` creates the wallet bound to (subname registry, `agent`,
+`SET_RESOLVER`, one hour). The factory and salt are the same on every chain, so is the wallet.
+`deployments/agent.json` records the name and `deployments/agent-wallet.json` the wallet;
+`test/script/CreateWallet.t.sol` fails if either stops matching the code.
+
+The .eth registrar takes a commitment, then the registration at least a minute later:
+
+```sh
+make name-commit
+make name-register        # a minute or more later
+make wallet-base-sepolia
+make wallet-op-sepolia
+```
+
+Writing a new storage slot on Sepolia costs far more gas than Foundry 1.5.0's simulation counts.
+A mock USDC transfer to a new holder used 141,679 gas there, and 42,969 to an existing one. Forge
+sets gas limits from its simulation, so the name targets raise them tenfold; Sepolia gas cost
+about 0.002 gwei at the time.
+
+`test/script/SetupName.t.sol` runs the same steps against the real ENSv2 contracts on a Sepolia
+fork, and checks that the slots the prover reads match the subname registry's storage. It needs
+`SEPOLIA_RPC_URL` and is skipped without it.
 
 ## Compiler
 
