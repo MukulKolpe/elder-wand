@@ -1,5 +1,6 @@
 .PHONY: build test fmt fmt-check snapshot clean deploy-base-sepolia deploy-op-sepolia \
-	name-commit name-register wallet-base-sepolia wallet-op-sepolia
+	name-commit name-register wallet-base-sepolia wallet-op-sepolia \
+	apprentice-wallet-base-sepolia apprentice-wallet-op-sepolia
 
 build:
 	forge build
@@ -46,3 +47,14 @@ wallet-base-sepolia:
 
 wallet-op-sepolia:
 	forge script script/CreateWallet.s.sol --rpc-url op_sepolia --broadcast --slow
+
+# Creates the wallet of apprentice.elderwand.eth. Whoever holds the name's wand role during its
+# term is the master, so every apprentice inherits the same wallet.
+APPRENTICE_WALLET = forge script script/CreateWallet.s.sol --sig "create(string)" apprentice \
+	--broadcast --slow
+
+apprentice-wallet-base-sepolia:
+	$(APPRENTICE_WALLET) --rpc-url base_sepolia
+
+apprentice-wallet-op-sepolia:
+	$(APPRENTICE_WALLET) --rpc-url op_sepolia
