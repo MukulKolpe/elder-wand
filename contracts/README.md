@@ -10,8 +10,8 @@ Solidity for Elder Wand, built with [Foundry](https://book.getfoundry.sh/).
 | `src/trie/` | Merkle-Patricia proofs of accounts and storage slots | Done |
 | `src/oracle/` | Records Ethereum's state root on an L2 | Done |
 | `src/ens/` | Reads ENSv2 roles and expiry from a storage proof | Done |
-| `src/account/` | The wallet that obeys an ENSv2 name | Next |
-| `script/` | Deployment | Planned |
+| `src/account/` | The wallet that obeys an ENSv2 name, and its CREATE2 factory | Done |
+| `script/` | Deployment | Next |
 | `test/` | Unit tests, with recorded Sepolia data in `test/fixtures/` | |
 
 ## How an L2 learns Ethereum's state
@@ -30,6 +30,34 @@ against `L1Block` without recording it.
 behind Sepolia and OP Sepolia about 5. A role revoked on Ethereum takes effect on the L2 after that
 delay plus the next checkpoint.
 
+## The wallet
+
+A `WandAccount` is bound to one ENSv2 name: a registry, a label and a role bitmap. It keeps no
+owner list. Its master is whoever holds every bound role on that name on Ethereum, proved fresh
+from the state root above. Grant the roles and the wallet obeys; revoke them, or let the name
+expire, and it stops.
+
+A master can use the wallet three ways:
+
+| How | Call | Evidence |
+| --- | --- | --- |
+| Send a transaction | `execute(calls, evidence)` | The sender's role proofs |
+| Sign, and let anyone send it | `executeWithSignature(calls, deadline, signature)` | Inside the signature |
+| Sign for another contract, such as USDC's `transferWithAuthorization` | `isValidSignature(hash, signature)` (ERC-1271) | Inside the signature |
+
+A signature is `abi.encode(master, ecdsa, evidence)`. The ECDSA part signs an EIP-712 digest
+under the domain `("Elder Wand", "1", chainId, wallet)`, so it cannot be replayed on another wallet
+or chain. Signed executions also carry a nonce and a deadline. The evidence sits outside the
+ECDSA part on purpose: it proves itself, so whoever submits a signature can swap in fresher proofs
+without asking the master to sign again. A refusal reverts with `TheWandWontObey(master, reason)`,
+where `reason` is the verifier's error.
+
+`WandFactory` deploys wallets with CREATE2. With the factory and verifier at the same addresses on
+each L2, a name's wallet has the same address on all of them.
+
+Roles are granted to addresses on Ethereum and checked against the same address on the L2. Grant
+them to keys, or to contracts deployed at the same address with the same code on the L2.
+
 ## Gas
 
 | Step | Gas |
@@ -38,9 +66,11 @@ delay plus the next checkpoint.
 | Account proof and one storage proof (8 and 5 nodes) | about 350k |
 | ENSv2 role check with all four proofs | about 645k |
 | ENSv2 role check with a cached storage root | about 406k |
+| A wallet payment, checked against the current header | about 730k |
 
-Measured by `test_GasOfACheckpoint`, `test_GasOfAFullRoleProof` and `test_GasSavedByTheCache`. Each
-test fails if the cost grows past a set limit. The ENSv2 slots are described in
+Measured by `test_GasOfACheckpoint`, `test_GasOfAFullRoleProof`, `test_GasSavedByTheCache` and
+`test_GasOfAPaymentWithLiveProofs`. Each test fails if the cost grows past a set limit. The ENSv2
+slots are described in
 [docs/ens-storage.md](../docs/ens-storage.md).
 
 ## Fixtures
