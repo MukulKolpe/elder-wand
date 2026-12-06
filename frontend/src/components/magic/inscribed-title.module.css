@@ -1,0 +1,69 @@
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.text {
+  font-family: var(--font-script);
+  font-size: 196px;
+  white-space: pre;
+}
+
+/* Each letter's outline is traced in light, then gilded, a beat after the one before it. */
+.letter {
+  fill: url(#inscribed-gold);
+  fill-opacity: 0;
+  stroke: var(--color-gold-bright);
+  stroke-width: 1.4;
+  stroke-dasharray: 2400;
+  stroke-dashoffset: 2400;
+  animation:
+    inscribe 1.6s cubic-bezier(0.6, 0.1, 0.3, 1) forwards,
+    gild 1s ease-out forwards;
+  animation-delay: calc(var(--at) * 0.13s + 0.3s), calc(var(--at) * 0.13s + 1.3s);
+}
+
+/* Once the last letter is gilded, light runs across the word now and then. */
+.glint {
+  transform: translateX(-320px);
+  animation: glint 9s ease-in-out calc(var(--letters) * 0.13s + 2.4s) infinite;
+}
+
+@keyframes inscribe {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes gild {
+  to {
+    fill-opacity: 1;
+    stroke-opacity: 0.3;
+  }
+}
+
+@keyframes glint {
+  0% {
+    transform: translateX(-320px);
+  }
+  22%,
+  100% {
+    transform: translateX(1320px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter {
+    animation: none;
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+    stroke-opacity: 0.3;
+  }
+
+  .glint {
+    animation: none;
+    opacity: 0;
+  }
+}
