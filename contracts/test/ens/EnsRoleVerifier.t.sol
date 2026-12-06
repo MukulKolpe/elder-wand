@@ -41,6 +41,37 @@ contract EnsRoleVerifierTest is VerifierFixture {
         verifier.verify(_query(holder, ROLE_SET_RESOLVER), _fromCheckpoint(_holderProof()));
     }
 
+    function test_AcceptsEvidenceUpToMaxLagBehindTheNewestCheckpoint() public {
+        oracle.checkpoint(header);
+        _checkpointNewerBy(MAX_LAG);
+        uint256 roles =
+            verifier.verify(_query(holder, ROLE_SET_RESOLVER), _fromCheckpoint(_holderProof()));
+        assertEq(roles, roleWord);
+    }
+
+    function test_RevertWhen_ANewerCheckpointSupersedesTheEvidence() public {
+        oracle.checkpoint(header);
+        _checkpointNewerBy(MAX_LAG + 1);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                IEnsRoleVerifier.SupersededState.selector,
+                timestamp,
+                timestamp + MAX_LAG + 1,
+                MAX_LAG
+            )
+        );
+        verifier.verify(_query(holder, ROLE_SET_RESOLVER), _fromCheckpoint(_holderProof()));
+    }
+
+    function test_HeaderEvidenceIsNeverSuperseded() public {
+        // A header is the block the L2 holds now, so no checkpoint can be newer. The rule is
+        // skipped, which also keeps header evidence working before any checkpoint exists.
+        _checkpointNewerBy(MAX_LAG + 1);
+        uint256 roles =
+            verifier.verify(_query(holder, ROLE_SET_RESOLVER), _fromHeader(_holderProof()));
+        assertEq(roles, roleWord);
+    }
+
     function test_NameWorksUntilTheLastSecond() public {
         oracle.checkpoint(header);
         IEnsRoleVerifier.Query memory query = _query(holder, ROLE_SET_RESOLVER);
