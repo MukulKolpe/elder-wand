@@ -3,6 +3,8 @@
 The story of Elder Wand, a guide to using it, and the wand's state read live from Ethereum
 Sepolia, Base Sepolia and OP Sepolia. Next.js 16 with the App Router, Tailwind 4 and shadcn.
 
+Live at [elder-wand-seven.vercel.app](https://elder-wand-seven.vercel.app).
+
 | Page | What it shows |
 | --- | --- |
 | `/` | Why a name should hold the keys, how an L2 learns what ENS says, the measured runs replayed, how to use it, and what it is built on |
