@@ -9,3 +9,4 @@ export * from "./header";
 export * from "./keeper";
 export * from "./proof";
 export * from "./slots";
+export * from "./wallet";

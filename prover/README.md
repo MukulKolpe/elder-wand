@@ -46,12 +46,47 @@ Base Sepolia: the wand won't obey: MissingRoles(0, 16777216)
 ```
 
 `checkpoint` records the block the L2 holds in its `L1StateOracle`, and skips a block that is
-already recorded. With `--watch` it keeps going and retries after a failed round.
+already recorded. It then caches the storage root of each `--registry` (by default the agent's)
+at that block in the `EnsRoleVerifier`. Evidence for names in a cached registry leaves out the
+account proof: about a third of the size and about 240k gas cheaper to check. With `--watch` it
+keeps going and retries after a failed round.
+
+## Signing as the wallet
+
+`toWandSigner` returns `{ address, signTypedData }` where the address is the wallet. It hashes
+the EIP-712 data, signs the wallet's `WandMessage` digest with the master key, and attaches
+evidence, giving the `abi.encode(master, ecdsa, evidence)` that the wallet's `isValidSignature`
+takes. That shape is what x402's `ClientEvmSigner` asks for, so x402 clients pay from the wallet
+unchanged:
+
+```ts
+import { AGENT, checkpointEvidenceSource, toWandSigner } from "@elder-wand/prover";
+
+const evidence = checkpointEvidenceSource(l1, l2, {
+  registry: AGENT.registry,
+  labelId: AGENT.labelId,
+  account: agentKey.address,
+});
+const signer = toWandSigner({
+  wallet: AGENT.wallet,
+  chainId: baseSepolia.id,
+  master: agentKey,
+  evidence: async () => (await evidence()).evidence,
+});
+```
+
+`showcase/` pays a real x402 API this way.
 
 ## As a library
 
 ```ts
-import { buildCheckpointEvidence, buildHeaderEvidence, checkpointOnce } from "@elder-wand/prover";
+import {
+  buildCheckpointEvidence,
+  buildHeaderEvidence,
+  buildLatestCheckpointEvidence,
+  checkpointOnce,
+  toWandSigner,
+} from "@elder-wand/prover";
 ```
 
 `src/slots.ts` mirrors `contracts/src/ens/EnsSlots.sol`, and `src/chains.ts` holds the deployed
@@ -59,9 +94,12 @@ addresses, which a test keeps in step with `contracts/deployments/`.
 
 ## Proof RPC
 
-The L2s trail Ethereum's head by up to about 25 blocks, and some public Sepolia nodes only prove
-the head block. `SEPOLIA_PROOF_RPC_URL` defaults to Tenderly's public gateway, which served
-proofs for blocks well behind the head in testing.
+The L2s trail Ethereum's head by up to about 25 blocks, and public Sepolia nodes only prove recent
+blocks. `SEPOLIA_PROOF_RPC_URL` defaults to Tenderly's public gateway, which served proofs up to
+about 40 blocks behind the head and refused older ones ("distance to target block exceeds maximum
+proof window"); the other public nodes tried refused at 100. So evidence from a checkpoint can
+only be fetched for a few minutes after it is made. Run the keeper every 30 seconds, or use an
+archive node. `checkpointEvidenceSource` fetches once per checkpoint and reuses the result.
 
 ## Checks
 

@@ -1,6 +1,6 @@
-import { type Address, encodeAbiParameters, type Hex, type PublicClient } from "viem";
-import { l1BlockAbi } from "./abi";
-import { L1_BLOCK } from "./chains";
+import { type Address, encodeAbiParameters, type Hex, type PublicClient, zeroHash } from "viem";
+import { l1BlockAbi, oracleAbi, verifierAbi } from "./abi";
+import { DEPLOYMENT, L1_BLOCK } from "./chains";
 import { fetchHeader } from "./header";
 import { fetchRoleProof, type ProvedRoles, type RoleProof } from "./proof";
 
@@ -84,18 +84,83 @@ export async function buildHeaderEvidence(
   };
 }
 
+type Contracts = { oracle?: Address; verifier?: Address };
+
+/** The oracle's newest checkpoint, and whether `registry`'s storage root is cached for it. */
+export async function readLatestCheckpoint(
+  l2: PublicClient,
+  registry: Address,
+  { oracle = DEPLOYMENT.oracle, verifier = DEPLOYMENT.verifier }: Contracts = {},
+) {
+  const [l1Block, , l1Timestamp] = await l2.readContract({
+    address: oracle,
+    abi: oracleAbi,
+    functionName: "latest",
+  });
+  const root = await l2.readContract({
+    address: verifier,
+    abi: verifierAbi,
+    functionName: "storageRootAt",
+    args: [registry, l1Block],
+  });
+  return { l1Block, l1Timestamp, cachedRoot: root !== zeroHash };
+}
+
+export type LatestEvidence = BuiltEvidence & { l1Timestamp: bigint; cachedRoot: boolean };
+
+/**
+ * Evidence from the newest Ethereum block in the L2's oracle. Run a keeper so that block stays
+ * younger than the wallet's `maxAge`. If the keeper also cached the registry's storage root for
+ * that block, the evidence leaves out the account proof.
+ */
+export async function buildLatestCheckpointEvidence(
+  l1: PublicClient,
+  l2: PublicClient,
+  query: NameAndAccount,
+  contracts: Contracts = {},
+): Promise<LatestEvidence> {
+  const latest = await readLatestCheckpoint(l2, query.registry, contracts);
+  return { ...(await buildCheckpointEvidence(l1, { ...query, ...latest })), ...latest };
+}
+
+/**
+ * Like `buildLatestCheckpointEvidence`, but fetches the proofs once per checkpoint. Public Sepolia
+ * nodes only prove blocks near the head (Tenderly's gateway about 40 blocks back), so proofs
+ * fetched while a checkpoint is recent keep working after the node stops serving that block.
+ */
+export function checkpointEvidenceSource(
+  l1: PublicClient,
+  l2: PublicClient,
+  query: NameAndAccount,
+  contracts: Contracts = {},
+): () => Promise<LatestEvidence> {
+  let last: LatestEvidence | undefined;
+  return async () => {
+    const latest = await readLatestCheckpoint(l2, query.registry, contracts);
+    if (last?.l1Block !== latest.l1Block || last.cachedRoot !== latest.cachedRoot) {
+      last = { ...(await buildCheckpointEvidence(l1, { ...query, ...latest })), ...latest };
+    }
+    return last;
+  };
+}
+
 /**
  * Evidence from an Ethereum block already checkpointed in the L2's oracle. It stays valid for as
  * long as the caller's `maxAge` allows.
+ *
+ * With `cachedRoot`, the account proof is left out and the verifier uses the registry's storage
+ * root cached for that block. That makes the evidence about half the size, which matters when it
+ * travels in an HTTP header as x402 payments do, and saves about 240k gas.
  */
 export async function buildCheckpointEvidence(
   l1: PublicClient,
-  query: NameAndAccount & { l1Block: bigint },
+  query: NameAndAccount & { l1Block: bigint; cachedRoot?: boolean },
 ): Promise<BuiltEvidence> {
   const proved = await fetchRoleProof(l1, { ...query, blockNumber: query.l1Block });
+  const proof = query.cachedRoot ? { ...proved.proof, accountProof: [] } : proved.proof;
   return {
     ...proved,
     l1Block: query.l1Block,
-    evidence: encodeEvidence({ l1Block: query.l1Block, header: "0x", proof: proved.proof }),
+    evidence: encodeEvidence({ l1Block: query.l1Block, header: "0x", proof }),
   };
 }

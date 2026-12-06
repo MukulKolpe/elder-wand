@@ -17,9 +17,9 @@ import {
 } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { baseSepolia, optimismSepolia, sepolia } from "viem/chains";
-import { oracleAbi, verifierAbi } from "./abi";
-import { DEFAULT_PROOF_RPC, DEPLOYMENT, ETH_REGISTRY } from "./chains";
-import { type BuiltEvidence, buildCheckpointEvidence, buildHeaderEvidence } from "./evidence";
+import { verifierAbi } from "./abi";
+import { AGENT, DEFAULT_PROOF_RPC, DEPLOYMENT, ETH_REGISTRY } from "./chains";
+import { type BuiltEvidence, buildHeaderEvidence, buildLatestCheckpointEvidence } from "./evidence";
 import { checkpointOnce, runKeeper } from "./keeper";
 import { adminOf, REGISTRY_ROLES } from "./slots";
 
@@ -41,6 +41,8 @@ prove options:
 
 checkpoint options:
   --chain <base-sepolia|op-sepolia>   The L2 whose oracle to update (default base-sepolia)
+  --registry <address>                Also cache this registry's storage root; repeatable
+                                      (default the agent's registry)
   --watch                             Keep checkpointing
   --interval <seconds>                Time between rounds with --watch (default 60)
 
@@ -146,19 +148,20 @@ async function prove(argv: string[]) {
   };
 
   let built: BuiltEvidence;
+  let kind = "";
   if (values.checkpoint) {
-    const [l1Block] = await l2.client.readContract({
-      address: DEPLOYMENT.oracle,
-      abi: oracleAbi,
-      functionName: "latest",
-    });
-    if (l1Block === 0n) fail(`the oracle on ${values.chain} has no checkpoint yet`);
-    built = await buildCheckpointEvidence(l1, { registry, labelId, account, l1Block });
+    const latest = await buildLatestCheckpointEvidence(l1, l2.client, {
+      registry,
+      labelId,
+      account,
+    }).catch((error) => fail(`no checkpoint to use on ${values.chain}: ${reasonOf(error)}`));
+    built = latest;
+    kind = latest.cachedRoot ? " (checkpoint, cached storage root)" : " (checkpoint)";
   } else {
     built = await buildHeaderEvidence(l1, l2.client, { registry, labelId, account });
   }
 
-  console.log(`Ethereum block   ${built.l1Block}${values.checkpoint ? " (checkpoint)" : ""}`);
+  console.log(`Ethereum block   ${built.l1Block}${kind}`);
   console.log(`roles held       0x${built.roles.toString(16)} (${namesOf(built.roles)})`);
   console.log(`name expires     ${new Date(Number(built.expiry) * 1000).toISOString()}`);
   console.log(`evidence         ${(built.evidence.length - 2) / 2} bytes`);
@@ -189,10 +192,13 @@ async function checkpoint(argv: string[]) {
     args: argv,
     options: {
       chain: { type: "string", default: "base-sepolia" },
+      registry: { type: "string", multiple: true, default: [AGENT.registry] },
       watch: { type: "boolean", default: false },
       interval: { type: "string", default: "60" },
     },
   });
+  const registries = values.registry as Address[];
+  if (!registries.every((r) => isAddress(r))) fail("--registry must be an address");
   const key = process.env.KEEPER_PRIVATE_KEY;
   if (!key || !isHex(key)) fail("set KEEPER_PRIVATE_KEY to a funded testnet key");
   const l1 = l1Client();
@@ -210,11 +216,18 @@ async function checkpoint(argv: string[]) {
         ? `${l2.chain.name}: checkpointed Ethereum block ${result.l1Block} in ${result.txHash}`
         : `${l2.chain.name}: Ethereum block ${result.l1Block} is already checkpointed`,
     );
+    for (const { registry, txHash } of result.cachedRoots) {
+      console.log(
+        txHash
+          ? `  cached the storage root of ${registry} in ${txHash}`
+          : `  the storage root of ${registry} is already cached`,
+      );
+    }
   };
 
-  if (!values.watch) return report(await checkpointOnce(l1, l2.client, wallet));
+  if (!values.watch) return report(await checkpointOnce(l1, l2.client, wallet, { registries }));
   const intervalMs = Number(values.interval) * 1000;
-  await runKeeper({ l1, l2: l2.client, wallet, intervalMs, onRound: report });
+  await runKeeper({ l1, l2: l2.client, wallet, intervalMs, registries, onRound: report });
 }
 
 const [command, ...rest] = process.argv.slice(2);

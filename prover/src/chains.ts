@@ -23,6 +23,26 @@ export const L1_BLOCK: Address = "0x4200000000000000000000000000000000000015";
 /** ENSv2's .eth registry on Sepolia. */
 export const ETH_REGISTRY: Address = "0xD4eBcbBdF463C9c45784603Db0dDD499BC44A8B4";
 
+/**
+ * `agent.elderwand.eth` and the wallet that obeys it. Whoever holds `SET_RESOLVER` on the name
+ * holds the wand. Matches `contracts/deployments/agent.json` and `agent-wallet.json`.
+ */
+export const AGENT = {
+  name: "agent.elderwand.eth",
+  registry: "0xe57152dd39038d55f045edf6769FE1ab75244764",
+  labelId: 0x314c1dfbbccab41a44cf9fefc21e632eb8e01bc0346d4414114d4c3dd0e9fdf1n,
+  roleBitmap: 1n << 24n,
+  maxAge: 3600n,
+  wallet: "0x4AD296D0fF8F9Bb7bADb7Bd84147Fe665e62D021",
+} as const satisfies {
+  name: string;
+  registry: Address;
+  labelId: bigint;
+  roleBitmap: bigint;
+  maxAge: bigint;
+  wallet: Address;
+};
+
 /** Circle's USDC on Base Sepolia, EIP-712 name "USDC", version "2". */
 export const BASE_SEPOLIA_USDC: Address = "0x036CbD53842c5426634e7929541eC2318f3dCF7e";
 
