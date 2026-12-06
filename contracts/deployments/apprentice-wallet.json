@@ -1,0 +1,9 @@
+{
+  "labelId": "0xb148c7932e7a642cd78ac70b216a2c01a45c86554ff5c3fb44a7c399b72a134f",
+  "maxAge": 3600,
+  "maxLag": 120,
+  "registry": "0xe57152dd39038d55f045edf6769FE1ab75244764",
+  "roleBitmap": 16777216,
+  "salt": "0xb0063b645e5313eb60b69dfcfab855f2245cdd7812ceaabbdd5a8963557672a2",
+  "wallet": "0xEDa9399b3f2E798d484CB41244E0D00187Ef7546"
+}
