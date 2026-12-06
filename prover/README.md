@@ -20,10 +20,12 @@ Evidence comes in two kinds:
 | Kind | Carries | Valid while | Use it for |
 | --- | --- | --- | --- |
 | Header | The header of the block the L2 holds now | The L2 still holds that block, often only one Ethereum slot | `eth_call`, pinned to the returned `l2Block` |
-| Checkpoint | Only a block number the oracle has recorded | The caller's `maxAge` allows it | Transactions, x402 payments |
+| Checkpoint | Only a block number the oracle has recorded | The block is within the caller's `maxAge`, and within `maxLag` of the newest checkpoint | Transactions, x402 payments |
 
 The L2 moves to a newer Ethereum block every slot or so. A header-evidence transaction that lands
-after that reverts with `HeaderNotCurrent`, which is why the keeper exists.
+after that reverts with `HeaderNotCurrent`, which is why the keeper exists. Checkpoint evidence
+that falls more than `maxLag` behind the newest checkpoint reverts with `SupersededState`, so a
+revoked key cannot fall back on a checkpoint from before its revocation.
 
 ## Command line
 
@@ -37,7 +39,9 @@ bun run wand checkpoint --chain op-sepolia --watch --interval 60
 ```
 
 `prove` builds the evidence, prints the roles and expiry it shows, and asks the deployed
-`EnsRoleVerifier` whether the account passes. It exits with 1 and the verifier's error if not:
+`EnsRoleVerifier` whether the account passes, with the limits `--max-age` and `--max-lag` (by
+default the agent wallet's: 3600 and 120 seconds). It exits with 1 and the verifier's error if
+not:
 
 ```
 Ethereum block   12281148 (checkpoint)
