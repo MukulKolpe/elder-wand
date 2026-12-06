@@ -5,7 +5,7 @@ three-minute walkthrough at the end.
 
 ## 1. Watch it, no wallet needed
 
-Run the site (or open the deployed one):
+Open [elder-wand-seven.vercel.app](https://elder-wand-seven.vercel.app), or run the site yourself:
 
 ```sh
 bun install                 # at the repository root
@@ -60,7 +60,7 @@ cd showcase && bun run revoke                                 # take the wand ba
 ```
 
 Run each in its own terminal. The [showcase README](../showcase/README.md) shows the output of
-each run on 2026-12-06, with links to every transaction.
+each run, with links to every transaction.
 
 ```sh
 cd contracts && make test     # Solidity, with recorded Sepolia proofs

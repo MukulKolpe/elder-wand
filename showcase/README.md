@@ -51,7 +51,7 @@ wallet now holds 0.99 USDC
 
 `bun run pay <url>` pays any x402 endpoint that takes USDC on Base Sepolia.
 
-## Live on Base Sepolia, 2026-12-06
+## Live on Base Sepolia
 
 | Payment | From wallet | Settled by | Gas |
 | --- | --- | --- | --- |
@@ -80,7 +80,7 @@ Needs `OWNER_PRIVATE_KEY`, the key that owns `elderwand.eth`, as well as `AGENT_
    its wallet on Base Sepolia obeys it.
 4. The run stops once both wallets refuse it after the term.
 
-Live on 2026-12-06, trimmed:
+A live run, trimmed:
 
 ```
 10:14:17 +0m00s  a new apprentice 0x815ac024E844d1D038e23BCFc4617071a8eEA50c; its key lives only in this process
@@ -140,7 +140,7 @@ Needs `OWNER_PRIVATE_KEY` and `AGENT_PRIVATE_KEY`.
 4. Once both wallets refuse, one last payment shows the refusal and `grantRoles` gives the wand
    back.
 
-Live on 2026-12-06, trimmed. From the revocation on, the second column counts from the revoking
+A live run, trimmed. From the revocation on, the second column counts from the revoking
 block, 10:30:48 UTC:
 
 ```

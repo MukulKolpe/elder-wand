@@ -1,10 +1,5 @@
 # Security policy
 
-## Status
-
-Elder Wand is hackathon software. It has not been audited, and it is deployed on testnets only.
-Do not use it to hold funds you cannot afford to lose.
-
 ## What matters most
 
 The contracts decide whether a wallet obeys a signer, so these parts deserve the closest look:

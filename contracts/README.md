@@ -27,7 +27,7 @@ Solidity for Elder Wand, built with [Foundry](https://book.getfoundry.sh/).
 A view-only caller, such as an ERC-1271 signature check, can use `readCurrent` to check a header
 against `L1Block` without recording it.
 
-`L1Block` trails Ethereum's head. On 2026-12-06, Base Sepolia was about 25 blocks (5 minutes)
+`L1Block` trails Ethereum's head. In our runs, Base Sepolia was about 25 blocks (5 minutes)
 behind Sepolia and OP Sepolia about 5. A role revoked on Ethereum takes effect on the L2 after that
 delay, the next checkpoint and the wallet's `maxLag` (see [Revocation](#revocation)).
 
@@ -75,11 +75,11 @@ that: once a block from after the revocation is checkpointed, older evidence wor
 checkpoint is newer and the rule skips it.
 
 The agent's wallet uses one hour and two minutes. With a keeper checkpointing every 30 seconds, a
-revocation takes effect after the L2's lag, the next checkpoint and `maxLag`. Measured live on
-2026-12-06: about 8½ minutes on Base Sepolia and 3 on OP Sepolia. The rule needs someone to
-checkpoint after the revocation. Anyone may, so whoever revokes can do it themselves.
+revocation takes effect after the L2's lag, the next checkpoint and `maxLag`. Measured live: about
+8½ minutes on Base Sepolia and 3 on OP Sepolia. The rule needs someone to checkpoint after the
+revocation. Anyone may, so whoever revokes can do it themselves.
 
-Checked live on Base Sepolia on 2026-12-06, with the agent's evidence from Ethereum block
+Checked live on Base Sepolia, with the agent's evidence from Ethereum block
 12281505:
 
 | Newest checkpoint | Newer by | `verify` | Wallet's `isValidSignature` |
