@@ -18,9 +18,10 @@ stock x402 fetch client. Only the signer is different.
 5. The facilitator settles: USDC calls `isValidSignature` again and moves the money. The
    facilitator pays the gas, so the agent's key never holds ETH.
 
-Revoke the role on Ethereum and step 4 fails on every chain, but not at once. Checkpoint evidence
-may point at any recorded block younger than the wallet's `maxAge`, so a revoked key can keep
-using a checkpoint from before the revocation until it ages out: up to an hour for this wallet.
+Revoke the role on Ethereum and step 4 fails on every chain, once the L2 has seen the revocation,
+a keeper has checkpointed it, and the wallet's `maxLag` of two minutes has passed: about 8 minutes
+on Base Sepolia. Until then the agent can still pay with evidence from an earlier checkpoint;
+after it, the wallet refuses that evidence with `SupersededState`.
 
 ## Run it
 
@@ -39,24 +40,26 @@ cd showcase && bun run pay
 ```
 
 ```
-agent.elderwand.eth pays from 0x4AD296D0fF8F9Bb7bADb7Bd84147Fe665e62D021 (0.99 USDC)
-newest checkpoint: Ethereum block 12281333, 326 s old
+agent.elderwand.eth pays from 0x326AA7cbE29c05F2F748d61C0C06969151e68B1f (1 USDC)
+newest checkpoint: Ethereum block 12281513, 348 s old
 evidence 2272 bytes
-200 {"spell":"Mirror of Plain Proof","effect":"Whatever it shows, anyone can check."}
-paid in 0x57aef286ada819581c2af50fad6425710f864d087424f1e9ebd07f5eafa48077 on eip155:84532
-wallet now holds 0.98 USDC
+200 {"spell":"Knot of Borrowed Hands","effect":"Lends your will to another, until you untie it."}
+paid in 0xf9566e8fd02e5eed08119003c71607e0db2268161e17f3f100a33821b8c49e9b on eip155:84532
+wallet now holds 0.99 USDC
 ```
 
 `bun run pay <url>` pays any x402 endpoint that takes USDC on Base Sepolia.
 
 ## Live on Base Sepolia, 2026-12-06
 
-| Payment | Settled by | Gas |
-| --- | --- | --- |
-| [`0x4aeb27e2…5ffd`](https://base-sepolia.blockscout.com/tx/0x4aeb27e2262112eb2a0b49134d95f14a58316331031eb3d095723fecc9375ffd) | x402.org facilitator `0xd407…f1bf` | 358,482 |
-| [`0x57aef286…8077`](https://base-sepolia.blockscout.com/tx/0x57aef286ada819581c2af50fad6425710f864d087424f1e9ebd07f5eafa48077) | x402.org facilitator `0xd407…f1bf` | 358,482 |
+| Payment | From wallet | Settled by | Gas |
+| --- | --- | --- | --- |
+| [`0x4aeb27e2…5ffd`](https://base-sepolia.blockscout.com/tx/0x4aeb27e2262112eb2a0b49134d95f14a58316331031eb3d095723fecc9375ffd) | `0x4AD2…D021` (no `maxLag`) | x402.org facilitator `0xd407…f1bf` | 358,482 |
+| [`0x57aef286…8077`](https://base-sepolia.blockscout.com/tx/0x57aef286ada819581c2af50fad6425710f864d087424f1e9ebd07f5eafa48077) | `0x4AD2…D021` (no `maxLag`) | x402.org facilitator `0xd407…f1bf` | 358,482 |
+| [`0xf9566e8f…9e9b`](https://base-sepolia.blockscout.com/tx/0xf9566e8fd02e5eed08119003c71607e0db2268161e17f3f100a33821b8c49e9b) | `0x326A…8B1f` | x402.org facilitator `0xd407…f1bf` | 361,966 |
 
-Each moved 0.01 USDC from the wallet to the owner of `elderwand.eth`.
+Each moved 0.01 USDC from the wallet to the owner of `elderwand.eth`. The `maxLag` check costs
+the current wallet about 3.5k more gas per payment.
 
 ## Two limits found on the way
 
