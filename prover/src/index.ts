@@ -6,5 +6,6 @@ export * from "./abi";
 export * from "./chains";
 export * from "./evidence";
 export * from "./header";
+export * from "./keeper";
 export * from "./proof";
 export * from "./slots";
