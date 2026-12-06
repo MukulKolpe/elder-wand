@@ -4,7 +4,8 @@ The wand knows its master. So does the wallet.
 
 Elder Wand lets an ENSv2 name on Ethereum control agent wallets on other chains. A wallet on an L2
 accepts a signer only while the name still grants that signer a role. Remove the role in ENS and
-the wallet stops obeying, on every chain.
+the wallet stops obeying, on every chain. Let the name expire and it stops at that second, with no
+transaction at all.
 
 ## How it works
 
